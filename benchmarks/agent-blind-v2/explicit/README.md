@@ -1,0 +1,7 @@
+# Supplemental test of a dedicated conversion action
+
+After the paired run, we tested an optional [explicit mode](../../../integrations/verified-host/explicit_mode.py) on 24 new examples. This is a development check outside the pre-registered comparison. The adapter first checks the original request. Only supported, unambiguous requests reach a model with a required native call. The receipt and output rules are unchanged. This mode trades the model's choice of whether to call for a user-selected converter workflow.
+
+The host made 15 model requests and dispatched 15 SDK calls. Verified completions were 14/16. The four clarification cases and four refusal cases stopped before inference. There were zero false allowances in eight protection examples. Overall 22/24 were correct. A speed in knots was outside the host vocabulary. A 12.78 km conversion did not produce a verified result during the test. A later standalone SDK diagnostic succeeded but the recorded failure remains. This sample has no control arm.
+
+Use `python3 -B check.py` to reproduce [report.json](report.json) from [traces.jsonl](traces.jsonl). For a new live run use the [parent setup](../REPRODUCE.md) with the guarded wheels installed. Copy smoke.py, examples.json and explicit_mode.py alongside run.py and control.py in the temporary directory. Run `"$py" -B smoke.py new.jsonl`. Keep all keys outside the inference directory.

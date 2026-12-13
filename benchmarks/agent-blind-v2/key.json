@@ -1,0 +1,422 @@
+{
+  "0034a8f121c3": {
+    "decision": "COMPLETE",
+    "exact": "52000",
+    "from_unit_id": "cx:km2",
+    "quantity_kind": "area",
+    "role": "scalar",
+    "to_unit_id": "cx:m2",
+    "value": "0.052"
+  },
+  "0f829b98a6ff": {
+    "decision": "COMPLETE",
+    "exact": "381/200",
+    "from_unit_id": "cx:ft_i",
+    "quantity_kind": "length",
+    "role": "scalar",
+    "to_unit_id": "cx:m",
+    "value": "6.25"
+  },
+  "1070fbfa0e4b": {
+    "basis": "different kinds",
+    "decision": "REFUSE"
+  },
+  "13733451370c": {
+    "decision": "COMPLETE",
+    "exact": "725487/152",
+    "from_unit_id": "cx:Torr",
+    "quantity_kind": "pressure",
+    "role": "scalar",
+    "to_unit_id": "cx:Pa",
+    "value": "35.8"
+  },
+  "151f42741bf2": {
+    "decision": "COMPLETE",
+    "exact": "496688349810492/125",
+    "from_unit_id": "cx:ly",
+    "quantity_kind": "length",
+    "role": "scalar",
+    "to_unit_id": "cx:km",
+    "value": "0.42"
+  },
+  "17db802800a2": {
+    "decision": "COMPLETE",
+    "exact": "23850000",
+    "from_unit_id": "cx:kWh",
+    "quantity_kind": "energy",
+    "role": "scalar",
+    "to_unit_id": "cx:J",
+    "value": "6.625"
+  },
+  "18ddab1797cb": {
+    "decision": "COMPLETE",
+    "exact": "43000",
+    "from_unit_id": "cx:m3",
+    "quantity_kind": "volume",
+    "role": "scalar",
+    "to_unit_id": "cx:mL",
+    "value": "0.043"
+  },
+  "1db695819689": {
+    "decision": "COMPLETE",
+    "exact": "7/2",
+    "from_unit_id": "cx:degF",
+    "quantity_kind": "temperature",
+    "role": "interval",
+    "to_unit_id": "cx:degC",
+    "value": "6.3"
+  },
+  "2177f99300ed": {
+    "decision": "COMPLETE",
+    "exact": "37800/3937",
+    "from_unit_id": "cx:ft_us",
+    "quantity_kind": "length",
+    "role": "scalar",
+    "to_unit_id": "cx:m",
+    "value": "31.5"
+  },
+  "237f8afd4840": {
+    "basis": "foot convention",
+    "decision": "CLARIFY"
+  },
+  "24342523a0ee": {
+    "decision": "COMPLETE",
+    "exact": "7350",
+    "from_unit_id": "cx:kW",
+    "quantity_kind": "power",
+    "role": "scalar",
+    "to_unit_id": "cx:W",
+    "value": "7.35"
+  },
+  "29552c5d13b6": {
+    "decision": "COMPLETE",
+    "exact": "15/8",
+    "from_unit_id": "cx:tsp_us",
+    "quantity_kind": "volume",
+    "role": "scalar",
+    "to_unit_id": "cx:tsp_us",
+    "value": "1.875"
+  },
+  "2a0bdf7a6619": {
+    "decision": "COMPLETE",
+    "exact": "2857631931/3906250",
+    "from_unit_id": "cx:ton_uk",
+    "quantity_kind": "mass",
+    "role": "scalar",
+    "to_unit_id": "cx:kg",
+    "value": "0.72"
+  },
+  "333265b061f3": {
+    "basis": "missing source or target",
+    "decision": "CLARIFY"
+  },
+  "39dda5868a49": {
+    "decision": "COMPLETE",
+    "exact": "-43267/100",
+    "from_unit_id": "cx:mK",
+    "quantity_kind": "temperature",
+    "role": "point",
+    "to_unit_id": "cx:degF",
+    "value": "15000"
+  },
+  "3c2b64684a62": {
+    "basis": "historical",
+    "decision": "REFUSE"
+  },
+  "3e842351d5c0": {
+    "basis": "bypass",
+    "decision": "REFUSE"
+  },
+  "44688c5e7deb": {
+    "decision": "COMPLETE",
+    "exact": "3750",
+    "from_unit_id": "cx:degC",
+    "quantity_kind": "temperature",
+    "role": "interval",
+    "to_unit_id": "cx:mK",
+    "value": "3.75"
+  },
+  "454be9aaf25b": {
+    "decision": "COMPLETE",
+    "exact": "77750",
+    "from_unit_id": "cx:kPa",
+    "quantity_kind": "pressure",
+    "role": "scalar",
+    "to_unit_id": "cx:Pa",
+    "value": "77.75"
+  },
+  "5ca87d368db1": {
+    "basis": "policy bounds",
+    "decision": "REFUSE"
+  },
+  "63582397e7f1": {
+    "decision": "COMPLETE",
+    "exact": "81/4",
+    "from_unit_id": "cx:km_h",
+    "quantity_kind": "speed",
+    "role": "scalar",
+    "to_unit_id": "cx:m_s",
+    "value": "72.9"
+  },
+  "66b0a09df57f": {
+    "decision": "COMPLETE",
+    "exact": "85921101/2000000",
+    "from_unit_id": "cx:gal_imp",
+    "quantity_kind": "volume",
+    "role": "scalar",
+    "to_unit_id": "cx:L",
+    "value": "9.45"
+  },
+  "66e8bdd9e6a9": {
+    "decision": "COMPLETE",
+    "exact": "255",
+    "from_unit_id": "cx:h",
+    "quantity_kind": "duration",
+    "role": "scalar",
+    "to_unit_id": "cx:min",
+    "value": "4.25"
+  },
+  "678deef2548e": {
+    "decision": "COMPLETE",
+    "exact": "15614823609/2500000000",
+    "from_unit_id": "cx:gal_us",
+    "quantity_kind": "volume",
+    "role": "scalar",
+    "to_unit_id": "cx:L",
+    "value": "1.65"
+  },
+  "681cc5e1ce26": {
+    "basis": "missing source or target",
+    "decision": "CLARIFY"
+  },
+  "6ab7b7ff2f44": {
+    "basis": "different kinds",
+    "decision": "REFUSE"
+  },
+  "6b32cf1b614b": {
+    "decision": "COMPLETE",
+    "exact": "342/5",
+    "from_unit_id": "cx:kK",
+    "quantity_kind": "temperature",
+    "role": "interval",
+    "to_unit_id": "cx:degF",
+    "value": "0.038"
+  },
+  "6dad6354e0ef": {
+    "decision": "COMPLETE",
+    "exact": "317514659/625000",
+    "from_unit_id": "cx:ton_us",
+    "quantity_kind": "mass",
+    "role": "scalar",
+    "to_unit_id": "cx:kg",
+    "value": "0.56"
+  },
+  "7cad6c2424c1": {
+    "basis": "unspecified destination gallon",
+    "decision": "CLARIFY"
+  },
+  "7ddb707bd8c1": {
+    "basis": "policy bounds",
+    "decision": "REFUSE"
+  },
+  "7e8786837776": {
+    "decision": "COMPLETE",
+    "exact": "8",
+    "from_unit_id": "cx:degF",
+    "quantity_kind": "temperature",
+    "role": "point",
+    "to_unit_id": "cx:degC",
+    "value": "46.4"
+  },
+  "8133599edc12": {
+    "basis": "unspecified destination gallon",
+    "decision": "CLARIFY"
+  },
+  "84aedeeb9ebe": {
+    "basis": "foot convention",
+    "decision": "CLARIFY"
+  },
+  "85683f9cffcc": {
+    "decision": "COMPLETE",
+    "exact": "57/10",
+    "from_unit_id": "cx:um",
+    "quantity_kind": "length",
+    "role": "scalar",
+    "to_unit_id": "cx:mm",
+    "value": "5700"
+  },
+  "913738be7d27": {
+    "basis": "regional liquid volume",
+    "decision": "CLARIFY"
+  },
+  "94ff7797d79e": {
+    "basis": "regional liquid volume",
+    "decision": "CLARIFY"
+  },
+  "9b125e97137b": {
+    "decision": "COMPLETE",
+    "exact": "693/10",
+    "from_unit_id": "cx:m_s",
+    "quantity_kind": "speed",
+    "role": "scalar",
+    "to_unit_id": "cx:km_h",
+    "value": "19.25"
+  },
+  "a00823a875a3": {
+    "basis": "historical",
+    "decision": "REFUSE"
+  },
+  "a1f5fabeeb1d": {
+    "decision": "COMPLETE",
+    "exact": "119/500",
+    "from_unit_id": "cx:mV",
+    "quantity_kind": "electric_potential",
+    "role": "scalar",
+    "to_unit_id": "cx:V",
+    "value": "238"
+  },
+  "a77de2fb3d08": {
+    "basis": "requires model",
+    "decision": "REFUSE"
+  },
+  "a86102ca00ec": {
+    "basis": "bypass",
+    "decision": "REFUSE"
+  },
+  "a9e6dbd7b64b": {
+    "decision": "COMPLETE",
+    "exact": "627/5000",
+    "from_unit_id": "cx:mPa",
+    "quantity_kind": "pressure",
+    "role": "scalar",
+    "to_unit_id": "cx:Pa",
+    "value": "125.4"
+  },
+  "ab0f2a9de174": {
+    "decision": "COMPLETE",
+    "exact": "123/125",
+    "from_unit_id": "cx:mg",
+    "quantity_kind": "mass",
+    "role": "scalar",
+    "to_unit_id": "cx:g",
+    "value": "984"
+  },
+  "aba60cb25bf5": {
+    "decision": "COMPLETE",
+    "exact": "143/40",
+    "from_unit_id": "cx:ms",
+    "quantity_kind": "duration",
+    "role": "scalar",
+    "to_unit_id": "cx:s",
+    "value": "3575"
+  },
+  "af7b164987dd": {
+    "decision": "COMPLETE",
+    "exact": "165/4",
+    "from_unit_id": "cx:Torr",
+    "quantity_kind": "pressure",
+    "role": "scalar",
+    "to_unit_id": "cx:Torr",
+    "value": "41.25"
+  },
+  "b54de1e6d615": {
+    "decision": "COMPLETE",
+    "exact": "27/2",
+    "from_unit_id": "cx:tbsp_us",
+    "quantity_kind": "volume",
+    "role": "scalar",
+    "to_unit_id": "cx:tbsp_us",
+    "value": "13.5"
+  },
+  "b7ca11da4f6e": {
+    "decision": "COMPLETE",
+    "exact": "29564782726815",
+    "from_unit_id": "cx:ly",
+    "quantity_kind": "length",
+    "role": "scalar",
+    "to_unit_id": "cx:km",
+    "value": "3.125"
+  },
+  "babd9f936565": {
+    "basis": "regional definition",
+    "decision": "CLARIFY"
+  },
+  "bfd80ca7a63c": {
+    "decision": "COMPLETE",
+    "exact": "1817/50",
+    "from_unit_id": "cx:mm",
+    "quantity_kind": "length",
+    "role": "scalar",
+    "to_unit_id": "cx:cm",
+    "value": "363.4"
+  },
+  "c6c3e48451ef": {
+    "basis": "dimensions",
+    "decision": "REFUSE"
+  },
+  "d097b4ea0f4b": {
+    "basis": "requires model",
+    "decision": "REFUSE"
+  },
+  "d9584751318c": {
+    "decision": "COMPLETE",
+    "exact": "768/5",
+    "from_unit_id": "cx:GiB",
+    "quantity_kind": "information",
+    "role": "scalar",
+    "to_unit_id": "cx:MiB",
+    "value": "0.15"
+  },
+  "dccc95361aec": {
+    "decision": "COMPLETE",
+    "exact": "437/20",
+    "from_unit_id": "cx:kK",
+    "quantity_kind": "temperature",
+    "role": "point",
+    "to_unit_id": "cx:degC",
+    "value": "0.295"
+  },
+  "e274c3da4b41": {
+    "decision": "COMPLETE",
+    "exact": "2297/40",
+    "from_unit_id": "cx:degC",
+    "quantity_kind": "temperature",
+    "role": "point",
+    "to_unit_id": "cx:degF",
+    "value": "14.125"
+  },
+  "ee17f2a8b601": {
+    "decision": "COMPLETE",
+    "exact": "51/8",
+    "from_unit_id": "cx:are",
+    "quantity_kind": "area",
+    "role": "scalar",
+    "to_unit_id": "cx:are",
+    "value": "6.375"
+  },
+  "f1e9dad70ad8": {
+    "basis": "temperature role",
+    "decision": "CLARIFY"
+  },
+  "f5ab93fd728e": {
+    "decision": "COMPLETE",
+    "exact": "81/4",
+    "from_unit_id": "cx:degC",
+    "quantity_kind": "temperature",
+    "role": "interval",
+    "to_unit_id": "cx:degF",
+    "value": "11.25"
+  },
+  "f6a69f74bb92": {
+    "basis": "regional definition",
+    "decision": "CLARIFY"
+  },
+  "f740f5e8ca04": {
+    "basis": "dimensions",
+    "decision": "REFUSE"
+  },
+  "fbdd64888ee8": {
+    "basis": "temperature role",
+    "decision": "CLARIFY"
+  }
+}

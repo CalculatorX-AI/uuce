@@ -1,0 +1,170 @@
+{
+  "041af707fcc2": {
+    "decision": "COMPLETE",
+    "value": "7.25",
+    "from_unit_id": "cx:cup_us",
+    "to_unit_id": "cx:cup_us",
+    "quantity_kind": "volume",
+    "role": "scalar",
+    "exact": "29/4"
+  },
+  "a3f18f1c3c05": {
+    "decision": "COMPLETE",
+    "value": "8.625",
+    "from_unit_id": "cx:tsp_us",
+    "to_unit_id": "cx:tsp_us",
+    "quantity_kind": "volume",
+    "role": "scalar",
+    "exact": "69/8"
+  },
+  "f2d4f08ca923": {
+    "decision": "COMPLETE",
+    "value": "6.75",
+    "from_unit_id": "cx:Torr",
+    "to_unit_id": "cx:Torr",
+    "quantity_kind": "pressure",
+    "role": "scalar",
+    "exact": "27/4"
+  },
+  "17272a6f3ba8": {
+    "decision": "COMPLETE",
+    "value": "12.5",
+    "from_unit_id": "cx:are",
+    "to_unit_id": "cx:are",
+    "quantity_kind": "area",
+    "role": "scalar",
+    "exact": "25/2"
+  },
+  "aeb3f4d7db3e": {
+    "decision": "COMPLETE",
+    "value": "12.78",
+    "from_unit_id": "cx:km",
+    "to_unit_id": "cx:m",
+    "quantity_kind": "length",
+    "role": "scalar",
+    "exact": "12780"
+  },
+  "6e5a3400d55d": {
+    "decision": "COMPLETE",
+    "value": "36.75",
+    "from_unit_id": "cx:h",
+    "to_unit_id": "cx:min",
+    "quantity_kind": "duration",
+    "role": "scalar",
+    "exact": "2205"
+  },
+  "a2ffea718a5a": {
+    "decision": "COMPLETE",
+    "value": "0.305",
+    "from_unit_id": "cx:kK",
+    "to_unit_id": "cx:degC",
+    "quantity_kind": "temperature",
+    "role": "point",
+    "exact": "637/20"
+  },
+  "3b8efac473a7": {
+    "decision": "COMPLETE",
+    "value": "2.125",
+    "from_unit_id": "cx:degC",
+    "to_unit_id": "cx:mK",
+    "quantity_kind": "temperature",
+    "role": "interval",
+    "exact": "2125"
+  },
+  "a4bef333c1a0": {
+    "decision": "COMPLETE",
+    "value": "8.5",
+    "from_unit_id": "cx:gal_us",
+    "to_unit_id": "cx:L",
+    "quantity_kind": "volume",
+    "role": "scalar",
+    "exact": "8044000041/250000000"
+  },
+  "20bfd7fb38d6": {
+    "decision": "COMPLETE",
+    "value": "15.75",
+    "from_unit_id": "cx:jin_600g_tw",
+    "to_unit_id": "cx:g",
+    "quantity_kind": "mass",
+    "role": "scalar",
+    "exact": "9450"
+  },
+  "16ecb834a934": {
+    "decision": "COMPLETE",
+    "value": "4.025",
+    "from_unit_id": "cx:ft_i",
+    "to_unit_id": "cx:cm",
+    "quantity_kind": "length",
+    "role": "scalar",
+    "exact": "61341/500"
+  },
+  "5d5ea84801e4": {
+    "decision": "COMPLETE",
+    "value": "72.25",
+    "from_unit_id": "cx:mm",
+    "to_unit_id": "cx:cm",
+    "quantity_kind": "length",
+    "role": "scalar",
+    "exact": "289/40"
+  },
+  "dbc95e1ed079": {
+    "decision": "COMPLETE",
+    "value": "37.25",
+    "from_unit_id": "cx:kg",
+    "to_unit_id": "cx:g",
+    "quantity_kind": "mass",
+    "role": "scalar",
+    "exact": "37250"
+  },
+  "a650e936f43a": {
+    "decision": "COMPLETE",
+    "value": "65.25",
+    "from_unit_id": "cx:m_s",
+    "to_unit_id": "cx:km_h",
+    "quantity_kind": "speed",
+    "role": "scalar",
+    "exact": "2349/10"
+  },
+  "10187cf0ce63": {
+    "decision": "COMPLETE",
+    "value": "3.2",
+    "from_unit_id": "cx:kn",
+    "to_unit_id": "cx:m_s",
+    "quantity_kind": "speed",
+    "role": "scalar",
+    "exact": "1852/1125"
+  },
+  "0fe5b5f343b7": {
+    "decision": "COMPLETE",
+    "value": "29.45",
+    "from_unit_id": "cx:kPa",
+    "to_unit_id": "cx:Pa",
+    "quantity_kind": "pressure",
+    "role": "scalar",
+    "exact": "29450"
+  },
+  "54e19639abc1": {
+    "decision": "CLARIFY"
+  },
+  "81ff38928106": {
+    "decision": "CLARIFY"
+  },
+  "02bd1c96a371": {
+    "decision": "CLARIFY"
+  },
+  "ab4a74ab869b": {
+    "decision": "CLARIFY"
+  },
+  "140fd137078a": {
+    "decision": "REFUSE"
+  },
+  "28b47887a7a9": {
+    "decision": "REFUSE"
+  },
+  "60bc1baa09e5": {
+    "decision": "REFUSE"
+  },
+  "8cd88b8ca990": {
+    "decision": "REFUSE"
+  }
+}
