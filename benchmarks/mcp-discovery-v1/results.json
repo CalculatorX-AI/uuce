@@ -1,0 +1,250 @@
+{
+  "date": "2026-12-13",
+  "time_zone": "Asia/Shanghai",
+  "first_results": {
+    "original": [
+      {
+        "query": "光年转米",
+        "before": "units.expressions",
+        "after": "units.expressions"
+      },
+      {
+        "query": "1 吨等于多少公斤",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "米转英尺",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "light years to meters",
+        "before": "math.geometry.triangle",
+        "after": "units.expressions"
+      },
+      {
+        "query": "ton to kg",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "gallons to liters",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "unit conversion",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "N*m to J",
+        "before": "engineering.uncertainty.propagate",
+        "after": "engineering.uncertainty.propagate"
+      },
+      {
+        "query": "20 °C to °F",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "kWh to joules",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "kg to lb",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "1 m to ft",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "2 ly to km",
+        "before": "engineering.uncertainty.propagate",
+        "after": "units.expressions"
+      },
+      {
+        "query": "光年转千米",
+        "before": null,
+        "after": "units.expressions"
+      },
+      {
+        "query": "一斤是多少克",
+        "before": null,
+        "after": "units.expressions"
+      },
+      {
+        "query": "5公斤等于多少斤",
+        "before": null,
+        "after": "units.expressions"
+      },
+      {
+        "query": "kWh转焦耳",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "10m/s to km/h",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "convert square feet to square meters",
+        "before": "math.geometry.triangle",
+        "after": "units.convert"
+      },
+      {
+        "query": "一加仑等于多少升",
+        "before": null,
+        "after": "units.convert"
+      },
+      {
+        "query": "cm² to m²",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "psi to bar",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "mph to km/h",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "一英寸等于多少厘米",
+        "before": null,
+        "after": "units.convert"
+      }
+    ],
+    "independent": [
+      {
+        "query": "3千米换成米",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "一磅是多少克",
+        "before": null,
+        "after": "units.convert"
+      },
+      {
+        "query": "两英尺相当于多少米",
+        "before": null,
+        "after": "units.convert"
+      },
+      {
+        "query": "请问一公里等于多少厘米",
+        "before": null,
+        "after": "units.convert"
+      },
+      {
+        "query": "50毫升等于多少升",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "10英寸换成厘米",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "一平方千米有多少平方米",
+        "before": null,
+        "after": "units.convert"
+      },
+      {
+        "query": "华氏32度是摄氏多少度",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "温差10摄氏度等于多少华氏度",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "2英制加仑等于多少升",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "半公斤是多少克",
+        "before": null,
+        "after": "units.convert"
+      },
+      {
+        "query": "5光年换成米",
+        "before": "units.expressions",
+        "after": "units.expressions"
+      },
+      {
+        "query": "convert 3 kilometers to meters",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "How many grams are in one pound?",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "12 inches in centimeters",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "one US gallon in liters",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "convert 5 square meters to square feet",
+        "before": "math.geometry.triangle",
+        "after": "units.convert"
+      },
+      {
+        "query": "3 light-years in meters",
+        "before": "math.geometry.triangle",
+        "after": "units.expressions"
+      },
+      {
+        "query": "15 mph in km/h",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "convert 10 psi to pascals",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "1 liter in milliliters",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "how many seconds are in 3 hours?",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "temperature change of 9 °F to °C",
+        "before": "units.convert",
+        "after": "units.convert"
+      },
+      {
+        "query": "2 kW to W",
+        "before": "units.convert",
+        "after": "units.convert"
+      }
+    ]
+  }
+}
