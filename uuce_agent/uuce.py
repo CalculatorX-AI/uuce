@@ -142,7 +142,11 @@ def _reference_plan(source, target, kind, role, scope):
     else:
         return None
     doc, rows = _factor_policy("uuce-common-reference-1.0.0.json" if route == "common_reference"
-                               else "uuce-reference-extensions-1.0.0.json")
+                               else "uuce-reference-extensions-1.1.0.json")
+    if kind == "temperature":
+        for uid, other in ((source, target), (target, source)):
+            if uid in doc["offsets"] and other not in doc["affine_partners"]:
+                return None
     a, b = rows.get(source), rows.get(target)
     if not a or not b or a[:2] != b[:2] or a[1] != kind:
         return None
@@ -159,14 +163,19 @@ def _derived_result(source, target, echo, plan, receipt, policy):
     ratio = Fraction(echo["value"])
     checks = [(source, a)] if route == "checked_identity" else [(source, a), (target, b)]
     for uid, (ref, _, n, d) in checks:
-        leg = _reference_result(uid, ref, {**echo, "value": "1"}, {}, receipt, policy)
-        exact = {"numerator": n, "denominator": d, "pi_power": 0}
-        if leg["exact"] != exact:
-            raise ProbeError("Reference factor differs from the pinned linear scale")
-        legs.append({"from": uid, "to": ref, "value": "1", "exact": exact})
+        scale = Fraction(int(n), int(d))
+        shift = doc.get("offsets", {}).get(uid) if echo["role"] == "point" else None
+        offset = Fraction(*map(int, shift)) if shift else Fraction()
+        # A single sample cannot distinguish an offset from a different slope.
+        for value in (("0", "1") if shift else ("1",)):
+            leg = _reference_result(uid, ref, {**echo, "value": value}, {}, receipt, policy)
+            expected = int(value) * scale + offset
+            exact = {"numerator": str(expected.numerator), "denominator": str(expected.denominator), "pi_power": 0}
+            if leg["exact"] != exact:
+                raise ProbeError("Reference factor differs from the pinned linear scale or offset")
+            legs.append({"from": uid, "to": ref, "value": value, "exact": exact})
         if route != "checked_identity":
-            factor = Fraction(int(n), int(d))
-            ratio = ratio * factor if uid == source else ratio / factor
+            ratio = ratio * scale + offset if uid == source else (ratio - offset) / scale
     result = {
         "syntax": "uuce-expression-1", "snapshot": leg["snapshot"], "input": echo,
         "from": {"expression": source}, "to": {"expression": target},

@@ -1,10 +1,10 @@
-# UUCE Agent client 0.6.0
+# UUCE Agent client 0.6.1
 
-Download the JavaScript package from the [versioned downloads](https://github.com/CalculatorX-AI/uuce/tree/main/downloads/uuce/0.6.0).
+Download the JavaScript package from the [versioned downloads](https://github.com/CalculatorX-AI/uuce/tree/main/downloads/uuce/0.6.1).
 Use Node.js 22.18+ and ESM. TypeScript declarations and all four policy files are included.
 
 ```sh
-npm install ./calculatorx-uuce-agent-0.6.0.tgz
+npm install ./calculatorx-uuce-agent-0.6.1.tgz
 ```
 
 ```js
@@ -27,6 +27,6 @@ and verification errors. The client requires HTTPS access to www.calculatorx.com
 For offline conversion use `@calculatorx/uuce-native@1.0.0`.
 
 Unpinned requests can also return `checked_identity` for approved identical
-scalar IDs or `temperature_reference` for distinct zero-offset temperature
+scalar IDs or `temperature_reference` for approved linear and affine temperature
 units with explicit `point` or `interval` role. Save the policy digest and
 reference legs. Only those legs are covered by the production receipt.

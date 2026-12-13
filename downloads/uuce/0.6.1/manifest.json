@@ -1,0 +1,85 @@
+{
+  "format": "calculatorx-uuce-clients-v1",
+  "version": "0.6.1",
+  "repository": "https://github.com/CalculatorX-AI/uuce",
+  "verifier_repository": "https://github.com/CVPDEV/cvp-cli",
+  "directory": "/data/units/release-1.0.1.json",
+  "offline_sdk": "/data/units/release-1.0.0.json",
+  "common_reference": {
+    "policy_version": "1.0.0",
+    "policy_sha256": "7eb81b4d2e7a418970f61a21f949515c63c3b4ebbabe4d1aa74b35dbc6e9ae67",
+    "policy_file": "uuce_agent/uuce-common-reference-1.0.0.json",
+    "verification_scope": "reference_legs_only",
+    "explicit_pins": false,
+    "units": 5532,
+    "quantity_kinds": 56,
+    "additional_directed_pairs": 1019190
+  },
+  "reference_extensions": {
+    "policy_version": "1.1.0",
+    "policy_sha256": "5e09ba2f189deca1262be291cd2785beabd43b76f4a1ea57745f4eaaa58485c7",
+    "policy_file": "uuce_agent/uuce-reference-extensions-1.1.0.json",
+    "verification_scope": "reference_legs_only",
+    "explicit_pins": false,
+    "checked_identity": {
+      "units": 232,
+      "roles": [
+        "scalar"
+      ],
+      "reference_checks": 1
+    },
+    "temperature_reference": {
+      "directed_role_pairs": 1248,
+      "roles": [
+        "point",
+        "interval"
+      ],
+      "reference_unit": "cx:K",
+      "reference_checks": 2,
+      "affine_point_checks": 3,
+      "offset_units": [
+        "cx:degC",
+        "cx:degF"
+      ],
+      "affine_partners": [
+        "cx:mK",
+        "cx:cK",
+        "cx:dK",
+        "cx:daK",
+        "cx:hK",
+        "cx:kK"
+      ]
+    }
+  },
+  "capabilities": [
+    {
+      "capability_id": "units.convert",
+      "calculation_version": "0.1.1",
+      "snapshot": "0.3.0-preview.3",
+      "policy_file": "uuce_agent/uuce-agent-policy-1.2.0.json"
+    },
+    {
+      "capability_id": "units.expressions",
+      "calculation_version": "0.1.1",
+      "snapshot": "0.3.0-preview.486",
+      "policy_file": "uuce_agent/uuce-reference-policy-1.0.0.json"
+    }
+  ],
+  "downloads": {
+    "source": {
+      "href": "/downloads/uuce/0.6.1/uuce-sdk-0.6.1.zip",
+      "sha256": "fbdf967daf9d20f57a2cf7591be24152fd130a42884d59cc4b7bd65552de2336",
+      "bytes": 570219
+    },
+    "python": {
+      "href": "/downloads/uuce/0.6.1/uuce_agent-0.6.1-py3-none-any.whl",
+      "sha256": "b76b34389754442e718009d2647706d3f5c37e5d049ffd70f2aa2fe46bd7b84b",
+      "bytes": 79851
+    },
+    "javascript": {
+      "href": "/downloads/uuce/0.6.1/calculatorx-uuce-agent-0.6.1.tgz",
+      "sha256": "eea7907a3a2826b4da7efc6bc0c8be69495194fb1b3d1814d02682e66fb19d03",
+      "bytes": 67396
+    }
+  }
+}

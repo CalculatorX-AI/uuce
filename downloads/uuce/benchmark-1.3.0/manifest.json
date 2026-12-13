@@ -1,0 +1,17 @@
+{
+  "archive": {
+    "bytes": 4515797,
+    "href": "/downloads/uuce/benchmark-1.3.0/uuce-agent-benchmark-1.3.0.zip",
+    "sha256": "bbbd281b52ec6e2f4517f60f6f261877cba20897ecc066cc92fbd8f0a937a25e"
+  },
+  "documentation": "/developers/units#agent-benchmark",
+  "format": "uuce-agent-benchmark-v1",
+  "mode": "offline_client_replay",
+  "report": {
+    "bytes": 29250,
+    "href": "/downloads/uuce/benchmark-1.3.0/report.json",
+    "sha256": "9c6e41964e544cc268bc2a010513861e6c0910627f8df8457f1c4fe129bf1802"
+  },
+  "simulated_receipts": true,
+  "version": "1.3.0"
+}

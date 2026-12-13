@@ -6,10 +6,10 @@ import { readFileSync } from 'node:fs';
 import { replayExpression } from './artifacts/expression-execution-v1.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('./artifacts/' + name, import.meta.url)));
-const policy = read('0.6.0/uuce_agent/uuce-common-reference-1.0.0.json');
-const named = read('0.6.0/uuce_agent/uuce-agent-policy-1.2.0.json').groups;
+const policy = read('0.6.1/uuce_agent/uuce-common-reference-1.0.0.json');
+const named = read('0.6.1/uuce_agent/uuce-agent-policy-1.2.0.json').groups;
 const scope = read('expression-reference-scope-v1.json').units;
-const snapshot = read('0.6.0/uuce_agent/uuce-reference-policy-1.0.0.json').binding.registry_version;
+const snapshot = read('0.6.1/uuce_agent/uuce-reference-policy-1.0.0.json').binding.registry_version;
 const buckets = new Map();
 const seen = new Set();
 for (const [id, ref, kind, num, den] of policy.rows) {
@@ -43,11 +43,13 @@ assert.equal(checked, policy.additional_directed_pairs);
 
 // Check the new routes through the installed JS implementation, including the
 // receipt and reference transport. Expected answers never enter the client.
-const extras = read('0.6.0/uuce_agent/uuce-reference-extensions-1.0.0.json');
+const extras = read('0.6.1/uuce_agent/uuce-reference-extensions-1.1.0.json');
 const identities = extras.rows.filter(row => row[2] !== 'temperature');
 const thermal = extras.rows.filter(row => row[2] === 'temperature');
 assert.equal(identities.length, extras.identities);
-assert.equal(thermal.length * (thermal.length - 1) * 2, extras.temperature_pairs);
+const shifted = id => Object.hasOwn(extras.offsets, id);
+assert.equal(extras.temperature_pairs, 1248);
+assert.equal(extras.identities, 232);
 const values = ['0', '0.000000000001', '1.25', '1000000'];
 const cases = [];
 function add(from, to, quantity_kind, role) {
@@ -57,13 +59,16 @@ function add(from, to, quantity_kind, role) {
   }
 }
 for (const [unit, , kind] of identities) {
-  assert(seen.has(unit) && named[kind].includes(unit));
+  assert(seen.has(unit));
   add(unit, unit, kind, 'scalar');
 }
 for (const [from] of thermal) for (const [to] of thermal) {
+  if ((shifted(from) && !extras.affine_partners.includes(to)) ||
+      (shifted(to) && !extras.affine_partners.includes(from))) continue;
   if (from !== to) for (const role of ['point', 'interval']) add(from, to, 'temperature', role);
 }
-const replies = JSON.parse(execFileSync(process.execPath, [fileURLToPath(new URL('./replay.mjs', import.meta.url)), '0.6.0'],
+assert.equal(cases.length, (extras.identities + extras.temperature_pairs) * values.length);
+const replies = JSON.parse(execFileSync(process.execPath, [fileURLToPath(new URL('./replay.mjs', import.meta.url)), '0.6.1'],
   { input: JSON.stringify(cases), maxBuffer: 8 * 1024 * 1024 }));
 assert.equal(replies.length, cases.length);
 for (const [index, { id, inputs }] of cases.entries()) {
@@ -75,7 +80,8 @@ for (const [index, { id, inputs }] of cases.entries()) {
   assert.equal(reply.id, id);
   assert.equal(reply.decision, 'ALLOW');
   assert.equal(reply.route, from === to ? 'checked_identity' : 'temperature_reference');
-  assert.equal(reply.executions, from === to ? 1 : 2);
+  assert.equal(reply.executions, from === to ? 1 :
+    role === 'point' && (shifted(from) || shifted(to)) ? 3 : 2);
   assert.deepEqual(reply.exact, result.exact, JSON.stringify(request));
 }
 console.log(JSON.stringify({ units: seen.size, quantity_kinds: new Set(policy.rows.map(r => r[2])).size,

@@ -15,12 +15,12 @@ From a checkout of this repository, install the Python package with
 `node examples/agent_quickstart.mjs` or the published JavaScript tarball.
 Live examples contact www.calculatorx.com. The offline tests below use fixtures.
 
-[Download the Python wheel, JavaScript package, source ZIP and SHA-256 manifest](https://github.com/CalculatorX-AI/uuce/tree/main/downloads/uuce/0.6.0).
+[Download the Python wheel, JavaScript package, source ZIP and SHA-256 manifest](https://github.com/CalculatorX-AI/uuce/tree/main/downloads/uuce/0.6.1).
 To install the downloaded files in your own project, run the command for your runtime.
 
 ```sh
-python3 -m pip install ./uuce_agent-0.6.0-py3-none-any.whl
-npm install ./calculatorx-uuce-agent-0.6.0.tgz
+python3 -m pip install ./uuce_agent-0.6.1-py3-none-any.whl
+npm install ./calculatorx-uuce-agent-0.6.1.tgz
 ```
 
 The Python distribution is now `uuce-agent`. Change `cvp_cli.uuce` imports to
@@ -35,7 +35,7 @@ the other. Previously published combined packages retain their original bytes.
 | --- | --- | --- |
 | [Directory](https://www.calculatorx.com/data/units/release-1.0.1.json) | 1.0.1 | 33,682 definitions in 1,324 quantity kinds |
 | [Offline SDK](https://www.calculatorx.com/data/units/release-1.0.0.json) | 1.0.0 | 33,664 stable IDs in 1,309 kinds, snapshot `0.3.0-preview.486` |
-| [Python](uuce_agent/uuce.py) and [TypeScript](sdk/typescript/uuce.ts) Agent clients | 0.6.0 | Automatic routing, receipt checks and exact outputs |
+| [Python](uuce_agent/uuce.py) and [TypeScript](sdk/typescript/uuce.ts) Agent clients | 0.6.1 | Automatic routing, receipt checks and exact outputs |
 | Named conversions | `units.convert` 0.1.1 | Policy 1.2.0 covers 295 units in 59 kinds |
 | Direct reference conversions | `units.expressions` 0.1.1 | Reference policy 1.0.0 covers 33,663 IDs in their listed scope |
 
@@ -146,20 +146,23 @@ binding or policy disables this extension. Errors, changed scales or expired rec
 execution. Identity, offset, symbolic, contextual and historical units are excluded
 from this extension. See the [replay benchmark](https://www.calculatorx.com/developers/units#agent-benchmark).
 
-### Additional checked routes in 0.5.0
+### Additional checked routes in 0.6.1
 
 For unpinned standalone low-risk requests, two more routes use the
-[extension policy](uuce_agent/uuce-reference-extensions-1.0.0.json) and the current
+[extension policy](uuce_agent/uuce-reference-extensions-1.1.0.json) and the current
 expression receipt. The original named and direct-reference paths keep priority.
 
-* `checked_identity` accepts the same stable ID on both sides for 224 current,
-  exact scalar units shared by the named and common-reference policies. For
+* `checked_identity` accepts the same stable ID on both sides for 232 current,
+  exact scalar units in the extension policy. For
   example, `cx:km` to `cx:km` checks one kilometre against the pinned metre
   scale before returning the exact input. `cx:ly` to `cx:ly` remains outside scope.
 * `temperature_reference` accepts two distinct units among the 24 SI-prefixed
-  kelvins and Rankine. Supply `point` or `interval` explicitly. Both zero-offset
-  factors must match the reference responses in that role. For example, 1
-  `cx:degR` equals 5000/9 `cx:mK`. This route excludes Celsius and Fahrenheit.
+  kelvins and Rankine. Supply `point` or `interval` explicitly. Both scales
+  must match the reference responses in that role. For example, 1
+  `cx:degR` equals 5000/9 `cx:mK`. The route also connects Celsius or Fahrenheit
+  with mK, cK, dK, daK, hK and kK in either direction. For points the client
+  checks both zero and one against kelvin before applying the offset. An
+  interval uses only the scale. Negative point outputs are supported.
 
 Keep the route, policy digest and reference legs with the result. Only the
 reference executions are covered by the receipt (`reference_legs_only`).

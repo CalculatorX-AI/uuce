@@ -114,15 +114,18 @@ class ReferenceRoutingTest(unittest.TestCase):
             self.scope["units"][uid] = ["cx:m", [["length", "scalar"]]]
         for uid in ("cx:K", "cx:mK", "cx:degR", "cx:degC"):
             self.scope["units"][uid] = ["cx:K", [["temperature", "point"], ["temperature", "interval"]]]
-        factors = {"cx:km": ("1000", "1"), "cx:mK": ("1", "1000"), "cx:degR": ("5", "9")}
+        factors = {"cx:degC": ("1", "1"), "cx:km": ("1000", "1"), "cx:mK": ("1", "1000"), "cx:degR": ("5", "9")}
 
         def dispatch(url, **options):
             if not url.endswith("/reference"):
                 return self.dispatch(url, **options)
             step = dict(options["body"]["inputs"])
             unit, target = step.pop("from"), step.pop("to")
-            self.assertEqual(step["value"], "1")
-            n, d = factors[unit]
+            if unit == "cx:degC" and step["role"] == "point":
+                n, d = ("5463" if step["value"] == "0" else "5483"), "20"
+            else:
+                self.assertEqual(step["value"], "1")
+                n, d = factors[unit]
             result = {**self.result, "input": step, "from": {"expression": unit}, "to": {"expression": target},
                       "exact": {"numerator": n, "denominator": d, "pi_power": 0}}
             return 200, {"status": "success", "capability_id": "units.expressions", "calculation_version": "0.1.1",
@@ -136,6 +139,9 @@ class ReferenceRoutingTest(unittest.TestCase):
                 (same, "checked_identity", 1, "25", "2"),
                 ({**same, "value": "0"}, "checked_identity", 1, "0", "1"),
                 (temp, "temperature_reference", 2, "5000", "9"),
+                (dict(temp, from_unit_id="cx:degC"), "temperature_reference", 3, "274150", "1"),
+                (dict(temp, from_unit_id="cx:degC", role="interval"), "temperature_reference", 2, "1000", "1"),
+                (dict(temp, from_unit_id="cx:mK", to_unit_id="cx:degC"), "temperature_reference", 3, "-273149", "1000"),
                 ({**temp, "role": "interval"}, "temperature_reference", 2, "5000", "9"),
             ]:
                 response = convert_units(request, **self.options)
@@ -146,7 +152,7 @@ class ReferenceRoutingTest(unittest.TestCase):
             calls = network.call_count
             for request in [dict(same, snapshot=self.pins["registry_version"]), dict(same, value="-1"),
                             dict(same, quantity_kind="mass"), dict(self.input, to_unit_id="cx:ly"),
-                            dict(temp, role="scalar"), dict(temp, from_unit_id="cx:degC"),
+                            dict(temp, role="scalar"), dict(temp, from_unit_id="cx:degC", to_unit_id="cx:qK"),
                             dict(temp, to_unit_id="cx:degR")]:
                 with self.assertRaises(UuceError) as failure:
                     convert_units(request, **self.options)

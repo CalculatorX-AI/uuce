@@ -11,7 +11,7 @@ import subprocess
 from tasks import DATA, controls, external
 
 HERE = Path(__file__).resolve().parent
-VERSIONS = ("0.3.0", "0.4.0", "0.5.0", "0.6.0")
+VERSIONS = ("0.3.0", "0.4.0", "0.5.0", "0.6.0", "0.6.1")
 
 
 def checked_inputs():
@@ -124,7 +124,7 @@ def main():
         print(json.dumps(score(tasks, json.loads(args.score.read_bytes())), indent=2))
         return
     checked_inputs()
-    report = {"benchmark": "uuce-agent-1.2.0", "clients": {}}
+    report = {"benchmark": "uuce-agent-1.3.0", "clients": {}}
     for version in VERSIONS:
         # Keep cold-cache request counts identical for standalone and combined runs.
         predictions = []

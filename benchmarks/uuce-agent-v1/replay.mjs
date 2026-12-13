@@ -4,10 +4,10 @@ import { replayUuceExecution } from './artifacts/execution-0.1.1.mjs';
 import { replayExpression } from './artifacts/expression-execution-v1.mjs';
 
 const version = process.argv[2];
-if (!['0.3.0', '0.4.0', '0.5.0', '0.6.0'].includes(version)) throw Error('Unknown client version');
+if (!['0.3.0', '0.4.0', '0.5.0', '0.6.0', '0.6.1'].includes(version)) throw Error('Unknown client version');
 const { convertUnits } = await import(`./artifacts/${version}/sdk/typescript/uuce.js`);
 const read = path => readFileSync(new URL('./artifacts/' + path, import.meta.url));
-const moduleName = version === '0.6.0' ? 'uuce_agent' : 'cvp_cli';
+const moduleName = version.startsWith('0.6.') ? 'uuce_agent' : 'cvp_cli';
 const named = JSON.parse(read(version + '/' + moduleName + '/uuce-agent-policy-1.2.0.json'));
 const reference = JSON.parse(read(version + '/' + moduleName + '/uuce-reference-policy-1.0.0.json'));
 const scopeBytes = read('expression-reference-scope-v1.json');

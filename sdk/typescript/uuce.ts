@@ -1,6 +1,6 @@
 /** Application client for versioned CalculatorX UUCE preflight policies. */
 
-import extensions from '../../uuce_agent/uuce-reference-extensions-1.0.0.json' with { type: 'json' };
+import extensions from '../../uuce_agent/uuce-reference-extensions-1.1.0.json' with { type: 'json' };
 import commonPolicy from '../../uuce_agent/uuce-common-reference-1.0.0.json' with { type: 'json' };
 import defaultPolicy from '../../uuce_agent/uuce-agent-policy-1.2.0.json' with { type: 'json' };
 
@@ -336,6 +336,11 @@ async function referencePlan(from: string, to: string, kind: string, role: strin
       [uid, { ref, kind, numerator, denominator }]));
     indexes.set(policy, factorIndex);
   }
+  if (temperature) {
+    for (const [uid, other] of [[from, to], [to, from]]) {
+      if (Object.hasOwn(extensions.offsets, uid) && !extensions.affine_partners.includes(other)) return;
+    }
+  }
   const a = factorIndex.get(from), b = factorIndex.get(to);
   if (a && b && a.ref === b.ref && a.kind === kind && b.kind === kind &&
       [from, to, a.ref].every(uid => permits(uid, a.ref))) return { route, policy, a, b } as const;
@@ -357,20 +362,32 @@ function projection(n: bigint, d: bigint, base: bigint, precision: number) {
   return { digits, exponent };
 }
 
-function commonValue(value: string, a: Factor, b: Factor) {
-  const [whole, fraction = ''] = value.split('.');
-  let n = BigInt(whole + fraction) * BigInt(a.numerator) * BigInt(b.denominator);
-  let d = 10n ** BigInt(fraction.length) * BigInt(a.denominator) * BigInt(b.numerator);
-  let x = n, y = d;
+type Ratio = [bigint, bigint];
+function reduced(n: bigint, d: bigint): Ratio {
+  let x = n < 0n ? -n : n, y = d;
   while (y) [x, y] = [y, x % y];
-  n /= x;
-  d /= x;
+  return [n / x, d / x];
+}
+
+function applyFactor([n, d]: Ratio, factor: Factor, uid: string, role: string, inverse = false): Ratio {
+  const shifts: Record<string, string[]> = extensions.offsets;
+  const [offset, div] = (role === 'point' && Object.hasOwn(shifts, uid) ? shifts[uid] : ['0', '1']).map(BigInt);
+  const a = BigInt(factor.numerator), b = BigInt(factor.denominator);
+  return inverse ? reduced((n * div - d * offset) * b, d * div * a)
+    : reduced(n * a * div + offset * d * b, d * b * div);
+}
+
+function commonValue(value: string, a: Factor, b: Factor, from: string, to: string, role: string) {
+  const [whole, fraction = ''] = value.split('.');
+  const ref = applyFactor([BigInt(whole + fraction), 10n ** BigInt(fraction.length)], a, from, role);
+  const [n, d] = applyFactor(ref, b, to, role, true);
   const exact = { numerator: String(n), denominator: String(d), pi_power: 0 };
   if (!n) return { exact, decimal: '0', binary64: 0 };
-  const dec = projection(n, d, 10n, 34), binary = projection(n, d, 2n, 53);
+  const magnitude = n < 0n ? -n : n;
+  const dec = projection(magnitude, d, 10n, 34), binary = projection(magnitude, d, 2n, 53);
   const text = String(dec.digits).replace(/0+$/, '');
-  const decimal = text[0] + (text.length > 1 ? '.' + text.slice(1) : '') + 'e' + dec.exponent;
-  return { exact, decimal, binary64: Number(binary.digits) * 2 ** (binary.exponent - 52) };
+  const decimal = (n < 0n ? '-' : '') + text[0] + (text.length > 1 ? '.' + text.slice(1) : '') + 'e' + dec.exponent;
+  return { exact, decimal, binary64: (n < 0n ? -1 : 1) * Number(binary.digits) * 2 ** (binary.exponent - 52) };
 }
 
 async function convertReference(input: AgentInput, allowExtensions = false) {
@@ -449,15 +466,19 @@ async function convertReference(input: AgentInput, allowExtensions = false) {
   const checks: [string, Factor][] = [[from, a]];
   if (route !== 'checked_identity') checks.push([to, b]);
   for (const [uid, factor] of checks) {
-    const result = await execute(uid, factor.ref, { ...original, value: '1' });
-    const exact = { numerator: factor.numerator, denominator: factor.denominator, pi_power: 0 };
-    if (!equal(result.exact, exact)) throw new UuceError('Reference factor differs from the pinned linear scale');
-    legs.push({ from: uid, to: factor.ref, value: '1', exact });
+    const shifted = role === 'point' && Object.hasOwn(extensions.offsets, uid);
+    for (const sample of shifted ? ['0', '1'] : ['1']) {
+      const result = await execute(uid, factor.ref, { ...original, value: sample });
+      const [n, d] = applyFactor([BigInt(sample), 1n], factor, uid, role);
+      const exact = { numerator: String(n), denominator: String(d), pi_power: 0 };
+      if (!equal(result.exact, exact)) throw new UuceError('Reference factor differs from the pinned linear scale or offset');
+      legs.push({ from: uid, to: factor.ref, value: sample, exact });
+    }
   }
   const result: ReferenceResult = {
     syntax: 'uuce-expression-1', snapshot: { version: binding.registry_version, content_digest: binding.definition_sha256 },
     input: original, from: { expression: from }, to: { expression: to },
-    ...commonValue(value, a, b), binary64_status: 'finite',
+    ...commonValue(value, a, b, from, to, role), binary64_status: 'finite',
   };
   verifyReceipt(receipt, binding, capability_id);
   return { result, production_preflight: { ...gate, route,
