@@ -1,0 +1,444 @@
+{
+  "format": "calculatorx-uuce-agent-client-pins-v1",
+  "capability_id": "units.convert",
+  "calculation_version": "0.1.1",
+  "policy_version": "1.2.0",
+  "binding": {
+    "profile": "engineering",
+    "verification_revision": "2026-11-05.uuce-c6-v1",
+    "cvp_core_sha256": "151ae77934023fa10e8c6e4fdb34352a6aee9e973a9b345e304f5c34791518e8",
+    "registry_version": "0.3.0-preview.3",
+    "definition_sha256": "75c66c1e40753435643e728731261a8b7e4c760649cb662c5883249d1f2ecacb",
+    "execution_projection_sha256": "b22cd71baa090908c21a75a86b52d87cab1be0bd2f965156e40c166f2442fbc4",
+    "integrity_manifest_sha256": "ec4360ac1db7cfa18550d955fe4afca333295b74b2348bfd6a40cf8419d0aef0",
+    "numerical_policy": "uuce-rational-pi-decimal34-v1"
+  },
+  "policy_sha256": "3b075015f566872bf305694500d3a6cb6fbe53d67340fdf90b356d008ba377ec",
+  "groups": {
+    "absorbed_dose": [
+      "cx:Gy",
+      "cx:mGy"
+    ],
+    "acceleration": [
+      "cx:Gal",
+      "cx:g0",
+      "cx:m_s2"
+    ],
+    "amount_concentration": [
+      "cx:mmol_L",
+      "cx:mol_L",
+      "cx:mol_m3",
+      "cx:umol_L"
+    ],
+    "amount_of_substance": [
+      "cx:mmol",
+      "cx:mol",
+      "cx:nmol",
+      "cx:umol"
+    ],
+    "angular_velocity": [
+      "cx:rad_s",
+      "cx:rpm"
+    ],
+    "apparent_power": [
+      "cx:MVA",
+      "cx:VA",
+      "cx:kVA"
+    ],
+    "area": [
+      "cx:cm2",
+      "cx:ft2_i",
+      "cx:ha",
+      "cx:in2_i",
+      "cx:km2",
+      "cx:m2",
+      "cx:mm2"
+    ],
+    "area_moment": [
+      "cx:cm4",
+      "cx:ft4",
+      "cx:in4",
+      "cx:m4",
+      "cx:mm4"
+    ],
+    "areal_mass_density": [
+      "cx:kg_m2",
+      "cx:oz_ft2"
+    ],
+    "capacitance": [
+      "cx:F",
+      "cx:fF",
+      "cx:mF",
+      "cx:nF",
+      "cx:pF",
+      "cx:uF"
+    ],
+    "dose_equivalent": [
+      "cx:Sv",
+      "cx:mSv",
+      "cx:uSv"
+    ],
+    "duration": [
+      "cx:d",
+      "cx:h",
+      "cx:min",
+      "cx:ms",
+      "cx:ns",
+      "cx:ps",
+      "cx:s",
+      "cx:us",
+      "cx:week"
+    ],
+    "dynamic_viscosity": [
+      "cx:P",
+      "cx:Pa_s",
+      "cx:cP",
+      "cx:mPa_s",
+      "cx:uPa_s"
+    ],
+    "electric_charge": [
+      "cx:Ah",
+      "cx:C",
+      "cx:elementary_charge",
+      "cx:mAh",
+      "cx:mC",
+      "cx:nC",
+      "cx:pC",
+      "cx:uC"
+    ],
+    "electric_current": [
+      "cx:A",
+      "cx:kA",
+      "cx:mA",
+      "cx:nA",
+      "cx:pA",
+      "cx:uA"
+    ],
+    "electric_potential": [
+      "cx:GV",
+      "cx:MV",
+      "cx:V",
+      "cx:kV",
+      "cx:mV",
+      "cx:nV",
+      "cx:uV"
+    ],
+    "electrical_conductance": [
+      "cx:S",
+      "cx:mS",
+      "cx:nS",
+      "cx:uS"
+    ],
+    "electrical_conductivity": [
+      "cx:S_cm",
+      "cx:S_m",
+      "cx:mS_cm",
+      "cx:uS_cm"
+    ],
+    "electrical_resistivity": [
+      "cx:ohm_cm",
+      "cx:ohm_m"
+    ],
+    "energy": [
+      "cx:Btu_IT",
+      "cx:GJ",
+      "cx:GeV",
+      "cx:J",
+      "cx:MJ",
+      "cx:MWh",
+      "cx:MeV",
+      "cx:Wh",
+      "cx:cal_IT",
+      "cx:cal_th",
+      "cx:eV",
+      "cx:kJ",
+      "cx:kWh",
+      "cx:kcal_IT",
+      "cx:kcal_th",
+      "cx:keV"
+    ],
+    "force": [
+      "cx:MN",
+      "cx:N",
+      "cx:dyn",
+      "cx:kN",
+      "cx:kgf",
+      "cx:kip",
+      "cx:lbf",
+      "cx:mN",
+      "cx:ozf"
+    ],
+    "frequency": [
+      "cx:GHz",
+      "cx:Hz",
+      "cx:MHz",
+      "cx:THz",
+      "cx:kHz"
+    ],
+    "heat_capacity": [
+      "cx:J_K",
+      "cx:kJ_K"
+    ],
+    "illuminance": [
+      "cx:fc",
+      "cx:klx",
+      "cx:lx"
+    ],
+    "inductance": [
+      "cx:H",
+      "cx:mH",
+      "cx:nH",
+      "cx:pH",
+      "cx:uH"
+    ],
+    "information": [
+      "cx:GB",
+      "cx:GiB",
+      "cx:KiB",
+      "cx:MB",
+      "cx:MiB",
+      "cx:TB",
+      "cx:TiB",
+      "cx:bit",
+      "cx:byte",
+      "cx:kB"
+    ],
+    "information_rate": [
+      "cx:Gbit_s",
+      "cx:Mbit_s",
+      "cx:bit_s",
+      "cx:byte_s",
+      "cx:kbit_s"
+    ],
+    "irradiance": [
+      "cx:W_cm2",
+      "cx:W_m2",
+      "cx:kW_m2"
+    ],
+    "kinematic_viscosity": [
+      "cx:St",
+      "cx:cSt",
+      "cx:m2_s",
+      "cx:mm2_s"
+    ],
+    "length": [
+      "cx:angstrom",
+      "cx:au",
+      "cx:cm",
+      "cx:dm",
+      "cx:ft_i",
+      "cx:ft_us",
+      "cx:in_i",
+      "cx:km",
+      "cx:m",
+      "cx:mi_i",
+      "cx:mil",
+      "cx:mm",
+      "cx:nm",
+      "cx:nmi",
+      "cx:pm",
+      "cx:um",
+      "cx:yd_i"
+    ],
+    "luminous_flux": [
+      "cx:klm",
+      "cx:lm"
+    ],
+    "luminous_intensity": [
+      "cx:cd",
+      "cx:mcd"
+    ],
+    "magnetic_flux_density": [
+      "cx:G",
+      "cx:T",
+      "cx:mT",
+      "cx:nT",
+      "cx:uT"
+    ],
+    "mass": [
+      "cx:g",
+      "cx:grain",
+      "cx:kg",
+      "cx:lb_av",
+      "cx:mg",
+      "cx:oz_av",
+      "cx:oz_tr",
+      "cx:st",
+      "cx:t",
+      "cx:ton_uk",
+      "cx:ton_us",
+      "cx:ug"
+    ],
+    "mass_concentration": [
+      "cx:g_L",
+      "cx:g_cm3",
+      "cx:kg_m3",
+      "cx:lb_ft3",
+      "cx:mg_L",
+      "cx:ug_L"
+    ],
+    "mass_density": [
+      "cx:g_L",
+      "cx:g_cm3",
+      "cx:kg_m3",
+      "cx:lb_ft3",
+      "cx:mg_L",
+      "cx:ug_L"
+    ],
+    "mass_flow_rate": [
+      "cx:g_s",
+      "cx:kg_h",
+      "cx:kg_s"
+    ],
+    "molar_mass": [
+      "cx:g_mol",
+      "cx:kg_mol"
+    ],
+    "plane_angle": [
+      "cx:arcmin",
+      "cx:arcsec",
+      "cx:deg",
+      "cx:gon",
+      "cx:mrad",
+      "cx:rad",
+      "cx:turn"
+    ],
+    "power": [
+      "cx:Btu_IT_h",
+      "cx:GW",
+      "cx:MW",
+      "cx:TR_IT",
+      "cx:W",
+      "cx:hp_mech",
+      "cx:kW",
+      "cx:mW",
+      "cx:uW"
+    ],
+    "pressure": [
+      "cx:GPa",
+      "cx:MPa",
+      "cx:Pa",
+      "cx:atm",
+      "cx:bar",
+      "cx:hPa",
+      "cx:kPa",
+      "cx:ksi",
+      "cx:mPa",
+      "cx:mbar",
+      "cx:psf",
+      "cx:psi"
+    ],
+    "radioactivity": [
+      "cx:Bq",
+      "cx:Ci",
+      "cx:MBq",
+      "cx:kBq"
+    ],
+    "ratio": [
+      "cx:one",
+      "cx:percent",
+      "cx:ppm"
+    ],
+    "reactive_power": [
+      "cx:Mvar",
+      "cx:kvar",
+      "cx:var"
+    ],
+    "resistance": [
+      "cx:Gohm",
+      "cx:Mohm",
+      "cx:kohm",
+      "cx:mohm",
+      "cx:ohm",
+      "cx:uohm"
+    ],
+    "resistance_per_length": [
+      "cx:ohm_per_km",
+      "cx:ohm_per_m"
+    ],
+    "section_modulus": [
+      "cx:cm3",
+      "cx:ft3_i",
+      "cx:in3_i",
+      "cx:m3",
+      "cx:mm3",
+      "cx:yd3_i"
+    ],
+    "specific_energy": [
+      "cx:J_kg",
+      "cx:kJ_kg"
+    ],
+    "specific_heat_capacity": [
+      "cx:J_kg_K",
+      "cx:kJ_kg_K"
+    ],
+    "speed": [
+      "cx:ft_s",
+      "cx:km_h",
+      "cx:kn",
+      "cx:m_s",
+      "cx:mph"
+    ],
+    "surface_tension": [
+      "cx:N_m_surface",
+      "cx:mN_m"
+    ],
+    "temperature": [
+      "cx:K",
+      "cx:degC",
+      "cx:degF",
+      "cx:degR"
+    ],
+    "temperature_coefficient": [
+      "cx:per_K",
+      "cx:per_delta_degC",
+      "cx:ppm_K",
+      "cx:ppm_delta_degC"
+    ],
+    "thermal_conductivity": [
+      "cx:W_m_K",
+      "cx:mW_m_K"
+    ],
+    "thermal_resistance": [
+      "cx:K_W",
+      "cx:delta_degC_W"
+    ],
+    "torque": [
+      "cx:N_m",
+      "cx:lbf_ft",
+      "cx:lbf_in"
+    ],
+    "voltage_temperature_coefficient": [
+      "cx:V_K",
+      "cx:V_delta_degC"
+    ],
+    "volume": [
+      "cx:L",
+      "cx:cm3",
+      "cx:floz_imp",
+      "cx:floz_us",
+      "cx:ft3_i",
+      "cx:gal_imp",
+      "cx:gal_us",
+      "cx:in3_i",
+      "cx:m3",
+      "cx:mL",
+      "cx:mm3",
+      "cx:pt_imp",
+      "cx:pt_us",
+      "cx:qt_imp",
+      "cx:qt_us",
+      "cx:uL",
+      "cx:yd3_i"
+    ],
+    "volume_flow_rate": [
+      "cx:L_min",
+      "cx:L_s",
+      "cx:cfm",
+      "cx:gpm_us",
+      "cx:m3_h",
+      "cx:m3_s",
+      "cx:mL_min"
+    ]
+  }
+}

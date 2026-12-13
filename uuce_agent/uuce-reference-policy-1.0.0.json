@@ -1,0 +1,18 @@
+{
+  "capability_id": "units.expressions",
+  "calculation_version": "0.1.1",
+  "deferred_reasons": {
+    "cx:statoersted_chertov_nominal": "The Chertov nominal definition and the modern SI reference differ by a factor of 4π."
+  },
+  "binding": {
+    "profile": "engineering",
+    "verification_revision": "2026-12-08.uuce-expression-reference-v6",
+    "cvp_core_sha256": "4b1ec88bde1c32e6fdded6569bc83a8d38566a3c7e5cf4807be188282c36dc4d",
+    "registry_version": "0.3.0-preview.486",
+    "definition_sha256": "32036dfd02766e7237ae6cc422f94bb377a72892e02d18c236c8af1f6e862b16",
+    "coverage_sha256": "189400584c642c2d2a07fbc23dac7a4bb2ca54ff6f23a3771097fce25c1fe486",
+    "runtime_scope_sha256": "7d9df7fbc90ffe1fad188269e1fb5c5077ffc73463b6e9dfe6cd5c9502348903",
+    "expression_release_sha256": "6ae102ac43b855e8127d7842a79cc165f8e7f3495ad7de57d7bff31485e266c9",
+    "execution_projection_sha256": "2b671424b27622db386616f98d4d071708204bc56f99beefd1c1b4341ded449f"
+  }
+}

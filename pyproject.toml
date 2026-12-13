@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "uuce-agent"
+version = "0.6.0"
+description = "CalculatorX UUCE Agent client for low-risk, receipt-checked unit conversions"
+requires-python = ">=3.9"
+readme = "README.md"
+license = {file = "LICENSE"}
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/CalculatorX-AI/uuce"
+Documentation = "https://www.calculatorx.com/developers/units#agent-quickstart"
+
+[tool.setuptools]
+packages = ["uuce_agent"]
+
+[tool.setuptools.package-data]
+uuce_agent = ["uuce-agent-policy-1.2.0.json", "uuce-reference-policy-1.0.0.json", "uuce-common-reference-1.0.0.json", "uuce-reference-extensions-1.0.0.json"]

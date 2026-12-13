@@ -1,0 +1,18 @@
+[build-system]
+requires = ["maturin>=1.8,<2"]
+build-backend = "maturin"
+
+[project]
+name = "uuce-native"
+dynamic = ["version"]
+requires-python = ">=3.9"
+description = "Offline registered-unit conversion with the UUCE Rust core"
+license = "MIT"
+license-files = ["LICENSE-MIT"]
+
+[tool.maturin]
+module-name = "uuce_native._native"
+python-source = "python"
+
+[project.urls]
+Repository = "https://github.com/CalculatorX-AI/uuce"

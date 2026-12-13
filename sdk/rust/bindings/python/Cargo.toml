@@ -1,0 +1,14 @@
+[package]
+name = "uuce-python"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[lib]
+name = "_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+uuce-core = { version = "=1.0.0", path = "../.." }
+pyo3 = { version = "0.24", features = ["extension-module", "abi3-py39"] }

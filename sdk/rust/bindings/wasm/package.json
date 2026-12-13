@@ -1,0 +1,12 @@
+{
+  "name": "@calculatorx/uuce-native",
+  "version": "1.0.0",
+  "homepage": "https://www.calculatorx.com/uuce",
+  "description": "Offline, snapshot-pinned UUCE unit conversions for Node.js and browsers using WebAssembly",
+  "publishConfig": { "access": "public" },
+  "type": "module",
+  "exports": { ".": "./index.js", "./node": "./node.js" },
+  "files": ["index.js", "node.js", "uuce_wasm.js", "uuce_wasm_bg.wasm", "LICENSE"],
+  "repository": { "type": "git", "url": "git+https://github.com/CalculatorX-AI/uuce.git", "directory": "sdk/rust/bindings/wasm" },
+  "license": "MIT"
+}

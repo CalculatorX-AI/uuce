@@ -1,0 +1,73 @@
+{
+  "format": "calculatorx-uuce-clients-v1",
+  "version": "0.6.0",
+  "repository": "https://github.com/CalculatorX-AI/uuce",
+  "verifier_repository": "https://github.com/CVPDEV/cvp-cli",
+  "directory": "/data/units/release-1.0.1.json",
+  "offline_sdk": "/data/units/release-1.0.0.json",
+  "common_reference": {
+    "policy_version": "1.0.0",
+    "policy_sha256": "7eb81b4d2e7a418970f61a21f949515c63c3b4ebbabe4d1aa74b35dbc6e9ae67",
+    "policy_file": "uuce_agent/uuce-common-reference-1.0.0.json",
+    "verification_scope": "reference_legs_only",
+    "explicit_pins": false,
+    "units": 5532,
+    "quantity_kinds": 56,
+    "additional_directed_pairs": 1019190
+  },
+  "reference_extensions": {
+    "policy_version": "1.0.0",
+    "policy_sha256": "050dca2d3eff6cf024391c120d977cd1a946cd5b77bfdbc64df61c4d928566e9",
+    "policy_file": "uuce_agent/uuce-reference-extensions-1.0.0.json",
+    "verification_scope": "reference_legs_only",
+    "explicit_pins": false,
+    "checked_identity": {
+      "units": 224,
+      "roles": [
+        "scalar"
+      ],
+      "reference_checks": 1
+    },
+    "temperature_reference": {
+      "directed_role_pairs": 1200,
+      "roles": [
+        "point",
+        "interval"
+      ],
+      "reference_unit": "cx:K",
+      "zero_offset": true,
+      "reference_checks": 2
+    }
+  },
+  "capabilities": [
+    {
+      "capability_id": "units.convert",
+      "calculation_version": "0.1.1",
+      "snapshot": "0.3.0-preview.3",
+      "policy_file": "uuce_agent/uuce-agent-policy-1.2.0.json"
+    },
+    {
+      "capability_id": "units.expressions",
+      "calculation_version": "0.1.1",
+      "snapshot": "0.3.0-preview.486",
+      "policy_file": "uuce_agent/uuce-reference-policy-1.0.0.json"
+    }
+  ],
+  "downloads": {
+    "source": {
+      "href": "/downloads/uuce/0.6.0/uuce-sdk-0.6.0.zip",
+      "sha256": "e22303b29cfdf872e7238641cc3f5a173383f7dd159b0db11b21e37256b45d35",
+      "bytes": 569142
+    },
+    "python": {
+      "href": "/downloads/uuce/0.6.0/uuce_agent-0.6.0-py3-none-any.whl",
+      "sha256": "cbd13fe9d9a3923b8ef36f32430f92c429a41f5783af34695fa803cc3cb98923",
+      "bytes": 79420
+    },
+    "javascript": {
+      "href": "/downloads/uuce/0.6.0/calculatorx-uuce-agent-0.6.0.tgz",
+      "sha256": "74449a7fed57cbe738210cc1354a0edbc0b188a48c13a443dc5abf10d7fd5ac3",
+      "bytes": 66906
+    }
+  }
+}

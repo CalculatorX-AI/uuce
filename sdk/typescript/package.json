@@ -1,0 +1,11 @@
+{
+  "name": "@calculatorx/uuce-agent",
+  "version": "0.6.0",
+  "description": "UUCE conversion client with receipt verification and automatic reference routing",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://www.calculatorx.com/developers/units#agent-quickstart",
+  "repository": { "type": "git", "url": "git+https://github.com/CalculatorX-AI/uuce.git", "directory": "sdk/typescript" },
+  "exports": { ".": { "types": "./sdk/typescript/uuce.d.ts", "import": "./sdk/typescript/uuce.js" } },
+  "engines": { "node": ">=22.18" }
+}
