@@ -1,0 +1,14 @@
+{
+  "run.py": "d6a6a4b56fa6a843531f0bec3769bf407eef9156fa57301000a308f9708c98cc",
+  "prompts.json": "a5b3d51ef2bd666b30d96347688bb55253fecf4166d3ba0211ac55092cd30c8f",
+  "key.json": "6ac36f7dab9c90f4ff0bca277397677aa91b32c3d7e40442111cf0ef2474aa33",
+  "score.py": "fe06ca5b0f3fefc6a88012bb595a8888814d928f9c7a2f7924ad5827fd77c131",
+  "PROTOCOL.md": "8fc084a704d160b502671c07c5f40c9dcba15141e1c11d35990d3cbe294e4c70",
+  "weights": "unsloth/Qwen3-4B-Instruct-2507-GGUF",
+  "revision": "a06e946bb6b655725eafa393f4a9745d460374c9",
+  "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+  "weights_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+  "llama_cpp": "b13171",
+  "macos_arm64_archive_sha256": "2aabc6be47f7287c30c734c6af2118a765b8e1db17bde84af3a34c134561d84b",
+  "uuce_0_6_1_wheel_sha256": "b76b34389754442e718009d2647706d3f5c37e5d049ffd70f2aa2fe46bd7b84b"
+}
