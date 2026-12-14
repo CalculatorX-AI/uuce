@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uuce-verified-host"
-version = "0.1.0"
+version = "0.3.0"
 description = "Guarded low-risk conversion tool for a trusted UUCE application host"
 requires-python = ">=3.9"
 dependencies = ["uuce-agent==0.6.1"]

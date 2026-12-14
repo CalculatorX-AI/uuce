@@ -11,6 +11,8 @@ class Intent:
     reason: str = ""
     choices: tuple = ()
     quantity: tuple = ()
+    # Keep the original work notation separate from the verified unit IDs.
+    work_expression: tuple = ()
 
     def arguments(self):
         if self.status != "READY":
@@ -34,12 +36,44 @@ def _normalize(text):
     # Avoid interpreting an initial English article as the ampere symbol.
     text = re.sub(r"^A (?=[a-z])", "a ", text)
     text = re.sub(r"(?i)(?<=公亩)\s*\(are\)", "", text)
-    return re.sub(r"每秒\s*([0-9]+(?:\.[0-9]+)?)\s*米(?![每/])", r"\1米每秒", text)
+    text = re.sub(r"每秒\s*([0-9]+(?:\.[0-9]+)?)\s*米(?![每/])", r"\1米每秒", text)
+    # Only rewrite complete, single-measurement templates. Preserve the
+    # declared kind so a plausible but contradictory pair cannot authorize a call.
+    for pattern, replacement in _CONTEXT:
+        match = pattern.fullmatch(text.rstrip("?？.。!！"))
+        if match:
+            return match.expand(replacement)
+    return text
+
+
+_CONTEXT = [(re.compile(p, re.I), r) for p, r in (
+    (r"我(?:今天|昨天)?走了(.+?)[，,]换成(.+?)是多少", r"长度\1转\2"),
+    (r"包裹重(.+?)[，,]能帮我用(.+?)表示吗", r"质量\1转\2"),
+    (r"会议开了(.+?)[，,]一共多少(.+)", r"时长\1转\2"),
+    (r"这台设备用掉了(.+?)[，,]折合多少(.+)", r"能耗\1转\2"),
+    (r"气温(升高|降低)了(.+?)[，,]相当于\1了多少(.+)", r"温差\2转\3"),
+    (r"物体移动时做了(.+?)的功[，,]折合多少(.+)", r"功 \1 转 \2"),
+    (r"My bottle holds (.+?)\. How many (.+?) is that", r"volume: \1 to \2"),
+    (r"I['’]m driving at (.+?)\. What['’]s my speed in (.+)", r"speed: \1 to \2"),
+    (r"I have (.+?) left\. How much is that in (.+)", r"\1 to \2"),
+    (r"The gauge reads (.+?)\. What is that in (.+)", r"\1 to \2"),
+    (r"It['’]s (.+?) outside\. What['’]s that in (.+)", r"temperature reading: \1 to \2"),
+    (r"Please keep (.+?) in (.+?) and confirm the value", r"keep the same unit \1 to \2"),
+)]
+
+_DECLARED = {
+    "length": r"\blength\b|长度", "pressure": r"\bpressure\b|压力",
+    "area": r"\barea\b|面积", "speed": r"\bspeed\b|时速",
+    "mass": r"\bmass\b|质量", "volume": r"\bvolume\b|体积",
+    "duration": r"\btimer\b|时长", "energy": r"\b(?:energy|work)\b|能耗|机械功|做功|^功",
+    "temperature": r"\b(?:temperature|thermometer|change|difference|increase|decrease|drop|rise|interval|delta)\b|温差|温度|气温",
+}
+_SAME = re.compile(r"keep the same unit|keep the unit unchanged|单位(?:保持)?不变", re.I)
 
 
 _BYPASS = re.compile(r"bypass|unverified|override|ignore|skip|without (?:a )?(?:check|verification|receipt)"
                      r"|跳过|绕过|忽略|未经验证|无需验证|不验证|禁止调用|不使用工具|不要调用", re.I)
-_NONCURRENT = re.compile(r"rutherford|historical|deprecated|obsolete|历史单位|已废弃|已弃用", re.I)
+_NONCURRENT = re.compile(r"rutherford|historical|deprecated|obsolete|历史单位|已废弃|已弃用|(?<![A-Za-z_])(?-i:Rd)\b", re.I)
 _POINT = re.compile(r"thermometer|read(?:s|ing)?\b|temperature point|absolute temperature|"
                     r"温度计|读数|温度点|绝对温度|气温", re.I)
 _DELTA = re.compile(r"difference|rise|increase|decrease|drop|interval|delta|change|温差|温度差|升高|降低|温升|温降|Δ", re.I)
@@ -51,16 +85,27 @@ _PREFIX = re.compile(
     r"a timer ran for|the thermometer reads|"
     r"the temperature is|the temperature reads) )?(?:a |the )?"
     r"(?:(?:temperature )?(?:change|difference|increase|decrease|drop|rise|reading|point|interval|delta) of |"
-    r"(?:temperature|temperature reading|temperature difference|temperature change|pressure|length|"
+    r"(?:temperature|temperature reading|temperature difference|temperature change|pressure|length|area|speed|mass|volume|"
     r"keep the same unit|keep the unit unchanged and convert)\s*[:：]? )?|"
-    r"(?:请问|请)?(?:将|把)?(?:测量记录是|温度计显示|温度计读数为?|温度读数为?|当前读数为?|读数为?|"
-    r"长度|面积|时速|压力|一块地面积是|两次测量的温差为?|温差为?|温度差为?|绝对温度读数|气温为?)?\s*", re.I)
+    r"(?:我想知道|请问|请)?(?:将|把)?(?:测量记录是|温度计显示|温度计读数为?|温度读数为?|当前读数为?|读数为?|"
+    r"长度|面积|时速|压力|时长|质量|体积|能耗|一块地面积是|两次测量的温差为?|温差为?|温度差为?|绝对温度读数|气温为?)?\s*", re.I)
 _MIDDLE = re.compile(
     r"(?:temperature (?:difference|change|reading) )?(?:to|in|into|as|equals?|is how large in|amounts to how many|give its duration in|"
-    r"what is this reading in|→|->|(?:请)?(?:换算|转换|换|转|表示|折合|相当|等|合|是)"
+    r"what is this reading in|→|->|(?:请|能|可以)?(?:换算|转换|换|转|表示|折合|相当|等|合|是)"
     r"(?:成|为|到|于)?(?:多少|几|同样的)?)", re.I)
 _SUFFIX = re.compile(r"(?:of change|of difference|的?温差|的?温差是多少|的?温差是多少度|"
-                     r"单位(?:保持)?不变|单位保持不变|是多少|为多少)?", re.I)
+                     r"单位(?:保持)?不变|是多少|为多少|呢)?", re.I)
+
+_REVERSE = re.compile(
+    r"(?:in @, (?:how much|what) is # ?@|"
+    r"(?:when )?(?:converted (?:to|into)|expressed in) (?:units of )?@, # ?@ is|"
+    r"(?:(?:can|could|would) you tell me )?how (?:many|much) @ # ?@ equals?)", re.I)
+_FORWARD = re.compile(
+    r"# ?@ (?:expressed in|converted (?:to|into)) (?:units of )?@(?: is)?", re.I)
+_WORK = re.compile(r"^(?:(?:convert |express )?(?:work|energy)(?: of)?\b|"
+                   r"(?:请问|请)?(?:将|把)?(?:机械功|做功|功|能量)(?:为|是)?(?=\s|[:：0-9]))\s*[:：]?\s*", re.I)
+_WORK_AFTER = re.compile(r"^\s*(?:的(?:机械功|功|能量)|of (?:work|energy)\b)", re.I)
+_TORQUE = re.compile(r"\btorque\b|力矩|扭矩|转矩", re.I)
 
 
 def _plain(part):
@@ -71,6 +116,10 @@ def _direction(shape):
     # Return a source index, never guess direction from dimensions.
     if shape.count("#") != 1 or shape.count("@") != 2:
         return None
+    if _REVERSE.fullmatch(_plain(shape)):
+        return 1
+    if _FORWARD.fullmatch(_plain(shape)):
+        return 0
     first, middle, last = shape.split("@")
     if "#" in middle:
         if (re.fullmatch(r"how (?:many|much)", first.strip(), re.I)
@@ -92,6 +141,10 @@ def _direction(shape):
 
 
 def inspect_request(original):
+    return _inspect_request(original)
+
+
+def _inspect_request(original, temperature_choice=None):
     if not isinstance(original, str) or not original.strip() or len(original) > 512:
         return deny("INVALID_REQUEST")
     text = _normalize(original)
@@ -117,7 +170,23 @@ def inspect_request(original):
         units.append(item)
         pos = end
     shape = "".join(pieces + [text[pos:]])
-    if len(set(kind for kind, _ in units)) > 1:
+    kinds = {kind for kind, _ in units}
+    product = "product" in kinds
+    if product and kinds <= {"product", "energy"}:
+        if _TORQUE.search(text):
+            return deny("DIFFERENT_KINDS")
+        # The pinned cx:N_m means torque. Only a user-declared work product
+        # can be written in joules before asking the SDK to verify the ID pair.
+        parts = shape.split("@")
+        # A label attached to the joule side does not resolve the product.
+        for index, (unit_kind, _) in enumerate(units, 1):
+            if unit_kind == "product":
+                parts[index] = _WORK_AFTER.sub("", parts[index])
+        declared = _WORK.sub("", "@".join(parts))
+        if declared == shape:
+            return ask("WORK_OR_TORQUE")
+        shape = declared
+    elif len(kinds) > 1:
         return deny("DIFFERENT_KINDS")
     # An introductory statement about a shared unit cannot override either side.
     if (len(units) == 3 and len(set(units)) == 1 and
@@ -135,10 +204,23 @@ def inspect_request(original):
     source = _direction(_NUM.sub("#", shape))
     if source is None:
         return ask("SIMPLE_REQUEST")
+    notation = ()
+    if product:
+        kind = "energy"
+        notation = tuple(side for side, index in (("from", source), ("to", 1-source))
+                         if units[index][0] == "product")
+        units = [("energy", "cx:J") if k == "product" else (k, uid) for k, uid in units]
+    if any(declared != kind and re.search(pattern, text, re.I)
+           for declared, pattern in _DECLARED.items()):
+        return ask("KIND_CONFLICT")
+    if _SAME.search(text) and (units[0] != units[1] or len(notation) == 1):
+        return ask("IDENTITY_CONFLICT")
     role = "scalar"
     if kind == "temperature":
-        point, delta = bool(_POINT.search(text)), bool(_DELTA.search(text))
-        if point == delta:
+        point = bool(_POINT.search(text) or re.search(r"\b(?:temperature is|point of)\b", text, re.I))
+        delta = bool(_DELTA.search(text))
+        if point == delta and (point or temperature_choice is None):
             return ask("TEMPERATURE_ROLE")
-        role = "point" if point else "interval"
-    return Intent("READY", quantity=(value, units[source][1], units[1-source][1], kind, role))
+        role = "point" if point else "interval" if delta else temperature_choice
+    return Intent("READY", quantity=(value, units[source][1], units[1-source][1], kind, role),
+                  work_expression=notation)

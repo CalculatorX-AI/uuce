@@ -17,6 +17,7 @@ def response(args, use_case):
         capability_id="units.convert", code="IN_POLICY", decision="ALLOW", calculation_version="0.1.1",
         attestation_id="a"*64, expires_at=(datetime.now(timezone.utc)+timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")),
         result={"input": {k: args[k] for k in ("quantity_kind", "role", "value")},
+                "decimal": "82.5", "binary64": 82.5, "binary64_status": "finite",
                 "from": {"unit_id": args["from_unit_id"]}, "to": {"unit_id": args["to_unit_id"]},
                 "exact": dict(numerator="165", denominator="2", pi_power=0)})
 
