@@ -1,0 +1,14 @@
+{
+  "questions": {
+    "UNKNOWN_UNIT": "Which supported unit do you mean?",
+    "CONTEXT_REQUIRED": "Which reference defines this activity or arbitrary unit?",
+    "UNIT_CONVENTION": "Which definition of this unit do you mean?",
+    "TEMPERATURE_ROLE": "Is this a temperature reading or a difference?",
+    "WORK_OR_TORQUE": "Does N·m mean work or torque?",
+    "KIND_CONFLICT": "The stated quantity conflicts with the units. Which should change?",
+    "DENSITY_REQUIRED": "What is the material density? A physical model is required.",
+    "DURATION_REQUIRED": "What is the time interval? A physical model is required."
+  },
+  "symbols": {"in": "cx:in_i", "are": "cx:are"},
+  "pi": "3.14159265358979323846264338327950288419716939937510582097494459230781640628620899"
+}

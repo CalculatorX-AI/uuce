@@ -1,7 +1,7 @@
 //! Offline, exact conversion between registered stable IDs in the full snapshot.
 use crate::{number, Error};
 use num_rational::BigRational as Rational;
-use num_traits::{One, Signed, Zero};
+use num_traits::{One, Signed, ToPrimitive, Zero};
 use serde::{Deserialize, Serialize};
 use std::{collections::HashMap, sync::OnceLock};
 
@@ -133,7 +133,8 @@ impl Registry {
         }
         Ok(&self.0.transforms[t])
     }
-    pub fn convert_exact(&self, input: &Input<'_>) -> Result<Exact, Error> {
+    /// Resolve a homogeneous batch once. The template's value is ignored.
+    pub fn prepare<'a>(&'a self, input: &Input<'a>) -> Result<Prepared<'a>, Error> {
         if input.snapshot != SNAPSHOT {
             return Err(Error::new("SNAPSHOT_MISMATCH", "snapshot"));
         }
@@ -157,78 +158,18 @@ impl Registry {
             input.arbitrary_unit_reference,
             "arbitrary_unit_reference",
         )?;
-        let mut value =
-            number::decimal_input(input.value).ok_or(Error::new("INVALID_INPUT", "value"))?;
-        if input.quantity_kind == "american_wire_gauge" {
-            value = match input.value {
-                "00" => fraction("-1", "1"),
-                "000" => fraction("-2", "1"),
-                "0000" => fraction("-3", "1"),
-                _ => value,
-            };
-        }
-        let src = a.scale();
-        let dst = b.scale();
-        if input.role == "point" && a.offset_n != "0" {
-            value += a.offset() / &src;
-        }
-        validate_domain(input.quantity_kind, iu, &value, &src, input.role)?;
-        let offset = if input.role == "point" && b.offset_n != "0" {
-            -b.offset() / &dst
-        } else {
-            Rational::zero()
-        };
-        let mut rooted = a.rooted || b.rooted;
-        let mut coefficient = if rooted {
-            let n = if a.rooted { src } else { &src * src.abs() };
-            let d = if b.rooted { dst } else { &dst * dst.abs() };
-            let radicand = &value * value.abs() * n / d;
-            let rn = radicand.numer().abs().sqrt();
-            let rd = radicand.denom().sqrt();
-            if &rn * &rn == radicand.numer().abs() && &rd * &rd == *radicand.denom() {
-                rooted = false;
-                Rational::new(if radicand.is_negative() { -rn } else { rn }, rd)
-            } else {
-                radicand
-            }
-        } else {
-            value * src / dst
-        };
-        let powers = if coefficient.is_zero() {
-            [0; 4]
-        } else {
-            [
-                a.twice_pi - b.twice_pi,
-                a.ln2 - b.ln2,
-                a.ln3 - b.ln3,
-                a.ln10 - b.ln10,
-            ]
-        };
-        let radicand_pi_power = powers[0] % 2;
-        if radicand_pi_power != 0 && !rooted {
-            coefficient *= coefficient.abs();
-            rooted = true;
-        }
-        // The pinned expression engine retains an affine offset when the
-        // unprojected unit ratio contains a symbolic power, even at zero.
-        let symbolic_ratio =
-            (a.twice_pi, a.ln2, a.ln3, a.ln10) != (b.twice_pi, b.ln2, b.ln3, b.ln10);
-        let offset = if rooted || symbolic_ratio {
-            (!offset.is_zero()).then(|| Fraction::from(&offset))
-        } else {
-            coefficient += offset;
-            None
-        };
-        Ok(Exact {
-            coefficient: Fraction::from(&coefficient),
-            pi_power: powers[0] / 2,
-            ln2_power: powers[1],
-            ln3_power: powers[2],
-            ln10_power: powers[3],
-            square_root: rooted,
-            radicand_pi_power,
-            offset,
+        Ok(Prepared {
+            a,
+            b,
+            kind: input.quantity_kind,
+            role: input.role,
+            iu,
+            src: a.scale(),
+            dst: b.scale(),
         })
+    }
+    pub fn convert_exact(&self, input: &Input<'_>) -> Result<Exact, Error> {
+        self.prepare(input)?.exact(input.value)
     }
     pub fn convert_exact_json(&self, request: &str) -> Result<String, serde_json::Error> {
         let value: serde_json::Value = serde_json::from_str(request)?;
@@ -323,5 +264,130 @@ fn validate_domain(
         Ok(())
     } else {
         Err(Error::new("VALUE_OUT_OF_RANGE", "value"))
+    }
+}
+
+/// Checked unit pair with reusable parsed coefficients. Values are still
+/// validated independently, including absolute zero and integer domains.
+pub struct Prepared<'a> {
+    a: &'a Transform<'a>,
+    b: &'a Transform<'a>,
+    kind: &'a str,
+    role: &'a str,
+    iu: bool,
+    src: Rational,
+    dst: Rational,
+}
+impl Prepared<'_> {
+    pub fn exact(&self, text: &str) -> Result<Exact, Error> {
+        let mut value = number::decimal_input(text).ok_or(Error::new("INVALID_INPUT", "value"))?;
+        if self.kind == "american_wire_gauge" {
+            value = match text {
+                "00" => fraction("-1", "1"),
+                "000" => fraction("-2", "1"),
+                "0000" => fraction("-3", "1"),
+                _ => value,
+            };
+        }
+        let (a, b, src, dst) = (self.a, self.b, &self.src, &self.dst);
+        if self.role == "point" && a.offset_n != "0" {
+            value += a.offset() / src;
+        }
+        validate_domain(self.kind, self.iu, &value, src, self.role)?;
+        let offset = if self.role == "point" && b.offset_n != "0" {
+            -b.offset() / dst
+        } else {
+            Rational::zero()
+        };
+        let mut rooted = a.rooted || b.rooted;
+        let mut coefficient = if rooted {
+            let n = if a.rooted {
+                src.clone()
+            } else {
+                src * src.abs()
+            };
+            let d = if b.rooted {
+                dst.clone()
+            } else {
+                dst * dst.abs()
+            };
+            let radicand = &value * value.abs() * n / d;
+            let rn = radicand.numer().abs().sqrt();
+            let rd = radicand.denom().sqrt();
+            if &rn * &rn == radicand.numer().abs() && &rd * &rd == *radicand.denom() {
+                rooted = false;
+                Rational::new(if radicand.is_negative() { -rn } else { rn }, rd)
+            } else {
+                radicand
+            }
+        } else {
+            value * src / dst
+        };
+        let powers = if coefficient.is_zero() {
+            [0; 4]
+        } else {
+            [
+                a.twice_pi - b.twice_pi,
+                a.ln2 - b.ln2,
+                a.ln3 - b.ln3,
+                a.ln10 - b.ln10,
+            ]
+        };
+        let radicand_pi_power = powers[0] % 2;
+        if radicand_pi_power != 0 && !rooted {
+            coefficient *= coefficient.abs();
+            rooted = true;
+        }
+        // The pinned expression engine retains an affine offset when the
+        // unprojected unit ratio contains a symbolic power, even at zero.
+        let symbolic_ratio =
+            (a.twice_pi, a.ln2, a.ln3, a.ln10) != (b.twice_pi, b.ln2, b.ln3, b.ln10);
+        let offset = if rooted || symbolic_ratio {
+            (!offset.is_zero()).then(|| Fraction::from(&offset))
+        } else {
+            coefficient += offset;
+            None
+        };
+        Ok(Exact {
+            coefficient: Fraction::from(&coefficient),
+            pi_power: powers[0] / 2,
+            ln2_power: powers[1],
+            ln3_power: powers[2],
+            ln10_power: powers[3],
+            square_root: rooted,
+            radicand_pi_power,
+            offset,
+        })
+    }
+
+    /// Opt-in rounded scale for ordinary linear scalar quantities only.
+    /// Domain-constrained and symbolic transforms must use exact().
+    pub fn linear_scale(&self) -> Result<f64, Error> {
+        let allowed = matches!(
+            self.kind,
+            "length"
+                | "mass"
+                | "duration"
+                | "area"
+                | "volume"
+                | "speed"
+                | "energy"
+                | "power"
+                | "pressure"
+                | "frequency"
+                | "information"
+        );
+        if !allowed
+            || self.role != "scalar"
+            || [self.a, self.b].iter().any(|t| {
+                t.rooted || t.offset_n != "0" || [t.twice_pi, t.ln2, t.ln3, t.ln10] != [0; 4]
+            })
+        {
+            return Err(Error::new("EXACT_REQUIRED", "quantity_kind"));
+        }
+        (&self.src / &self.dst)
+            .to_f64()
+            .filter(|n| n.is_normal())
+            .ok_or(Error::new("NUMERICAL_RANGE_ERROR", "value"))
     }
 }

@@ -4,11 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uuce-verified-host"
-version = "0.3.0"
+version = "0.55.5"
 description = "Guarded low-risk conversion tool for a trusted UUCE application host"
 requires-python = ">=3.9"
-dependencies = ["uuce-agent==0.6.1"]
+dependencies = ["uuce-agent==0.18.5"]
 license = {text = "MIT"}
 
 [tool.setuptools]
 packages = ["uuce_guard"]
+
+[tool.setuptools.package-data]
+uuce_guard = ["semantics.json", "localized.json", "families.json"]

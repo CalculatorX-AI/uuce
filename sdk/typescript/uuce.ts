@@ -1,10 +1,18 @@
 /** Application client for versioned CalculatorX UUCE preflight policies. */
 
-import extensions from '../../uuce_agent/uuce-reference-extensions-1.1.0.json' with { type: 'json' };
+import {amount, signedError} from './numbers.ts';
+import extensions from '../../uuce_agent/uuce-reference-extensions-1.2.0.json' with { type: 'json' };
 import commonPolicy from '../../uuce_agent/uuce-common-reference-1.0.0.json' with { type: 'json' };
 import defaultPolicy from '../../uuce_agent/uuce-agent-policy-1.2.0.json' with { type: 'json' };
 
 import referencePolicy from '../../uuce_agent/uuce-reference-policy-1.0.0.json' with { type: 'json' };
+
+import { prepareConversion, stop, type Measurement, type Prepared } from './measurement.ts';
+import scales from '../../uuce_agent/scales.json' with { type: 'json' };
+import measurementRules from '../../uuce_agent/measurement.json' with { type: 'json' };
+
+export { prepareConversion, type Measurement, type Prepared };
+export { lookupUnit, type UnitMatch } from './catalog.ts';
 
 const origin = 'https://www.calculatorx.com';
 const capability = 'units.convert';
@@ -150,11 +158,37 @@ function verifyReceipt(receipt: JsonObject, binding: UuceBinding | UuceReference
   const now = Date.now();
   if (receipt.contract !== 'calculatorx-cvp-production-receipt-v1' || receipt.issuer !== origin ||
       receipt.capability_id !== id || receipt.calculation_version !== calculationVersion ||
-      ('verification_status' in receipt && receipt.verification_status !== 'VERIFIED') ||
+      receipt.verification_status !== 'VERIFIED' ||
       receipt.production_freshness !== 'CURRENT' || !equal(receipt.binding, binding) ||
       typeof receipt.attestation_id !== 'string' || !sha256.test(receipt.attestation_id) ||
       !(checked <= now && now < expires) || expires - checked !== 7 * 24 * 60 * 60 * 1000) {
     throw new UuceError('Production receipt is expired, unavailable or differs from the trusted pins');
+  }
+}
+
+/** Verify an optional detached signature on the original UTF-8 receipt bytes.
+ * Supply an independently trusted Ed25519 public key (SPKI DER). This offline
+ * check never authorizes execution or replaces the live preflight. */
+export async function verifySignedReceipt(bytes: Uint8Array, signature: Uint8Array,
+  trustedSpki: Uint8Array, expected: 'units.convert' | 'units.expressions') {
+  if (!(bytes instanceof Uint8Array) || bytes.length > maxResponseBytes ||
+      !(signature instanceof Uint8Array) || signature.length !== 64 ||
+      !(trustedSpki instanceof Uint8Array) || trustedSpki.length > 1024 ||
+      (expected !== capability && expected !== referencePolicy.capability_id))
+    throw new UuceError('Invalid signed receipt parameters');
+  // Take copies before the first await. Parse exactly the bytes verified.
+  const body = new Uint8Array(bytes), sig = new Uint8Array(signature);
+  try {
+    const key = await crypto.subtle.importKey('spki', new Uint8Array(trustedSpki), 'Ed25519', false, ['verify']);
+    if (!await crypto.subtle.verify('Ed25519', key, sig, body)) throw new UuceError('Receipt signature mismatch');
+    const receipt: unknown = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(body));
+    if (!record(receipt)) throw new UuceError('Invalid signed receipt');
+    verifyReceipt(receipt, expected === capability ? defaultPolicy.binding : referencePolicy.binding, expected);
+    return {capability_id:expected, attestation_id:receipt.attestation_id as string,
+      expires_at:receipt.expires_at as string, verification_scope:'offline_receipt_only' as const};
+  } catch (error) {
+    if (error instanceof UuceError) throw error;
+    throw new UuceError('Cannot verify signed receipt');
   }
 }
 
@@ -219,7 +253,7 @@ function resultFor(response: JsonObject, binding: UuceBinding, inputs: UuceInput
       !equal(result.input, { value: inputs.value, quantity_kind: inputs.quantity_kind, role: inputs.role }) ||
       !record(result.from) || result.from.unit_id !== inputs.from_unit_id ||
       !record(result.to) || result.to.unit_id !== inputs.to_unit_id) {
-    throw new UuceError('Conversion response differs from the approved version, binding or inputs', { decision: 'ALLOW' });
+    throw new UuceError('Conversion response differs from the approved version, binding or inputs');
   }
   const exact = result.exact;
   const powers = ['plane_angle', 'angular_velocity'].includes(inputs.quantity_kind) ? [-1, 0, 1] : [0];
@@ -229,7 +263,7 @@ function resultFor(response: JsonObject, binding: UuceBinding, inputs: UuceInput
       typeof exact.denominator !== 'string' || !/^[1-9][0-9]*(?![\s\S])/.test(exact.denominator) ||
       typeof result.decimal !== 'string' || typeof result.binary64 !== 'number' ||
       !Number.isFinite(result.binary64) || result.binary64_status !== 'finite') {
-    throw new UuceError('Invalid UUCE result for the approved scalar conversion', { decision: 'ALLOW' });
+    throw new UuceError('Invalid UUCE result for the approved scalar conversion');
   }
   return result as UuceResult;
 }
@@ -281,9 +315,12 @@ async function convertNamed(source: UuceInputs, options: {
   }
   verifyReceipt(receipt, binding);
   const result = resultFor(await requestJson(conversionPath, envelope), binding, inputs);
+  verifyArithmetic(inputs, result);
+  verifyReceipt(receipt, binding);
   return {
     result,
     production_preflight: {
+      arithmetic_check: 'local_transforms' as const,
       decision: 'ALLOW' as const, code: 'IN_POLICY', capability_id: capability, calculation_version: calculationVersion, ...policyPins,
       attestation_id: receipt.attestation_id as string, expires_at: receipt.expires_at as string,
     },
@@ -294,6 +331,7 @@ export type AgentInput = Omit<UuceInputs, 'snapshot'> & {
   snapshot?: string; iu_reference?: string; arbitrary_unit_reference?: string;
 };
 export type AgentOptions = {
+  requireLocalCheck?: boolean;
   useCase: 'standalone_low_risk'; binding?: UuceBinding | UuceReferenceBinding;
   policy?: UuceExpandedPolicy | LegacyPolicy;
 };
@@ -320,7 +358,7 @@ interface ReferenceResult extends JsonObject {
 type Factor = { ref: string; kind: string; numerator: string; denominator: string };
 const indexes = new Map<typeof commonPolicy | typeof extensions, Map<string, Factor>>();
 async function referencePlan(from: string, to: string, kind: string, role: string,
-    permits: (unit: string, ref: string) => boolean) {
+    permits: (unit: string, ref: string) => boolean, signed: boolean) {
   const temperature = kind === 'temperature';
   if (temperature ? (from === to || !['point', 'interval'].includes(role)) : role !== 'scalar') return;
   const route = temperature ? 'temperature_reference' : from === to ? 'checked_identity' : 'common_reference';
@@ -336,7 +374,10 @@ async function referencePlan(from: string, to: string, kind: string, role: strin
       [uid, { ref, kind, numerator, denominator }]));
     indexes.set(policy, factorIndex);
   }
-  if (temperature) {
+  if (signed) {
+    if (!temperature || ![from, to].every(uid => extensions.signed_temperatures.includes(uid))) return;
+  } else if (temperature) {
+    if ([from, to].includes('cx:K')) return;
     for (const [uid, other] of [[from, to], [to, from]]) {
       if (Object.hasOwn(extensions.offsets, uid) && !extensions.affine_partners.includes(other)) return;
     }
@@ -347,17 +388,29 @@ async function referencePlan(from: string, to: string, kind: string, role: strin
 }
 
 // Round once from the exact positive ratio, independently in decimal and binary.
-// The policy caps each factor at 100 digits so a nonzero result is always normal.
-function projection(n: bigint, d: bigint, base: bigint, precision: number) {
+// For roots, compare the squared midpoint instead of rounding a floating-point sqrt.
+function projection(n: bigint, d: bigint, base: bigint, precision: number, root = false) {
   const radix = Number(base);
   let exponent = n.toString(radix).length - d.toString(radix).length;
   if (exponent >= 0 ? n < d * base ** BigInt(exponent) : n * base ** BigInt(-exponent) < d) exponent--;
-  const shift = precision - 1 - exponent;
+  if (root) exponent = Math.floor(exponent / 2);
+  if (base === 2n) exponent = Math.max(-1022, exponent);
+  const shift = (precision - 1 - exponent) * (root ? 2 : 1);
   const top = shift >= 0 ? n * base ** BigInt(shift) : n;
   const bottom = shift >= 0 ? d : d * base ** BigInt(-shift);
   let digits = top / bottom;
-  const twice = 2n * (top % bottom);
-  if (twice > bottom || (twice === bottom && digits % 2n)) digits++;
+  if (root && digits) {
+    let above = 1n << BigInt(Math.ceil(digits.toString(2).length / 2));
+    for (;;) {
+      const next = (above + digits / above) >> 1n;
+      if (next >= above) break;
+      above = next;
+    }
+    digits = above;
+  }
+  const degree = root ? 2n : 1n;
+  const distance = (top << degree) - bottom * (2n * digits + 1n) ** degree;
+  if (distance > 0n || (distance === 0n && digits % 2n)) digits++;
   if (digits === base ** BigInt(precision)) { digits /= base; exponent++; }
   return { digits, exponent };
 }
@@ -390,12 +443,67 @@ function commonValue(value: string, a: Factor, b: Factor, from: string, to: stri
   return { exact, decimal, binary64: (n < 0n ? -1 : 1) * Number(binary.digits) * 2 ** (binary.exponent - 52) };
 }
 
+// Direct reference transforms are pinned to the same registry as the scope.
+// Load the larger table only when a direct reference is actually used.
+async function directTransform(uid: string) {
+  const { default: data } = await import('../../uuce_agent/reference-transforms.json', { with: { type: 'json' } });
+  const index: Record<string, number> = data.index;
+  if (data.runtime_scope_sha256 !== referencePolicy.binding.runtime_scope_sha256 || !Object.hasOwn(index, uid))
+    throw new UuceError('Missing pinned reference transform', { code: 'LOCAL_CHECK_UNAVAILABLE' });
+  return { row: data.factors[index[uid]], logs: data.logs };
+}
+
+function matchesDirect(result: ReferenceResult, input: AgentInput,
+                       transform: Awaited<ReturnType<typeof directTransform>>, inverse: boolean) {
+  const [a, b, twicePi, radical, ln2, ln3, ln10, shift, div] = transform.row;
+  const [n0, d0] = decimalRatio(input.value);
+  const degree = radical ? 2n : 1n;
+  const amount = n0 ** degree, divisor = d0 ** degree;
+  const offset = input.role === 'point' ? BigInt(shift) : 0n, base = BigInt(div);
+  let n = inverse ? (amount * base - offset * divisor) * BigInt(b)
+    : amount * BigInt(a) * base + offset * divisor * BigInt(b);
+  let d = divisor * base * BigInt(inverse ? a : b);
+  if (d < 0n) { n = -n; d = -d; }
+  [n, d] = reduced(n, d);
+  const direction = n ? (inverse ? -1 : 1) : 0;
+  const pi = direction * Number(twicePi);
+  const residual = pi % 2, power = (pi - residual) / 2;
+  const root = Boolean(n && (radical || residual));
+  if (residual && !radical) {
+    n *= n < 0n ? -n : n;
+    d *= d;
+  }
+  const expected: JsonObject = { numerator: String(n), denominator: String(d), pi_power: power };
+  if (root) expected.square_root = true;
+  if (residual) expected.radicand_pi_power = residual;
+  const order = root ? 2 : 1;
+  function applyConstant(text: string, exponent: number) {
+    if (!exponent) return;
+    const [top, bottom] = decimalRatio(text);
+    n *= (exponent > 0 ? top : bottom) ** BigInt(Math.abs(exponent));
+    d *= (exponent > 0 ? bottom : top) ** BigInt(Math.abs(exponent));
+  }
+  applyConstant(measurementRules.pi, power * order + residual);
+  for (const [i, value] of [ln2, ln3, ln10].entries()) {
+    const exponent = direction * Number(value);
+    if (exponent) {
+      expected[['ln2_power', 'ln3_power', 'ln10_power'][i]] = exponent;
+      applyConstant(transform.logs[i], exponent * order);
+    }
+  }
+  return equal(result.exact, expected) && matchesProjections(result, n, d, root);
+}
+
 async function convertReference(input: AgentInput, allowExtensions = false) {
   const { capability_id, calculation_version, binding } = referencePolicy;
   const { from_unit_id: from, to_unit_id: to, quantity_kind, value, role } = input;
   if (input.snapshot !== undefined && input.snapshot !== binding.registry_version)
     throw new UuceError('Unsupported reference snapshot', { code: 'SNAPSHOT_MISMATCH' });
-  if (!decimal.test(value) || Number(value.split('.')[0]) > 1000000 ||
+  const signed = value.startsWith('-');
+  if (signed && allowExtensions && amount(value) === value) {
+    const code = signedError(value, from, to, quantity_kind, role);
+    if (code) throw new UuceError('Signed temperature outside policy', {decision:'DENY', code});
+  } else if (!decimal.test(value) || Number(value.split('.')[0]) > 1000000 ||
       (value.split('.')[0] === '1000000' && /[1-9]/.test(value.split('.')[1] ?? '')))
     throw new UuceError('Value outside automatic policy', { decision: 'DENY', code: 'VALUE_OUTSIDE_POLICY' });
 
@@ -415,7 +523,8 @@ async function convertReference(input: AgentInput, allowExtensions = false) {
     return Object.hasOwn(scope, unit) && Array.isArray(row) && row[0] === target && Array.isArray(row[1]) &&
       row[1].some((pair: unknown) => equal(pair, [quantity_kind, role]));
   };
-  const plan = allowExtensions ? await referencePlan(from, to, quantity_kind, role, permits) : undefined;
+  const plan = allowExtensions ? await referencePlan(from, to, quantity_kind, role, permits, signed) : undefined;
+  if (signed && !plan) throw new UuceError('No signed reference route', {decision:'DENY',code:'OUTSIDE_COVERAGE'});
   if (!plan && !permits(from, to) && !permits(to, from)) {
     const reasons: Record<string, string> = referencePolicy.deferred_reasons;
     const deferred = [from, to].find(unit => Object.hasOwn(reasons, unit));
@@ -431,6 +540,9 @@ async function convertReference(input: AgentInput, allowExtensions = false) {
     }
     throw new UuceError(message, { decision: 'DENY', code: 'OUTSIDE_COVERAGE' });
   }
+  const local = Object.hasOwn(scales, from) && Object.hasOwn(scales, to);
+  const inverse = !permits(from, to);
+  const direct = plan ? undefined : await directTransform(inverse ? to : from);
   const receipt = await requestJson('/api/v1/cvp/receipt?' + new URLSearchParams({ capability_id, calculation_version }));
   verifyReceipt(receipt, binding, capability_id);
   const original = { quantity_kind, role, value };
@@ -455,10 +567,14 @@ async function convertReference(input: AgentInput, allowExtensions = false) {
     verifyReceipt(receipt, binding, capability_id);
     return result as ReferenceResult;
   }
-  const gate = { decision: 'ALLOW' as const, code: 'IN_POLICY', capability_id, calculation_version,
+  const arithmetic_check = local || !plan ? 'local_transforms' : 'reference_factors';
+  const gate = { arithmetic_check, decision: 'ALLOW' as const, code: 'IN_POLICY', capability_id, calculation_version,
     attestation_id: receipt.attestation_id, expires_at: receipt.expires_at };
   if (!plan) {
     const result = await execute(from, to, original);
+    if (!direct || !matchesDirect(result, input, direct, inverse))
+      throw new UuceError('Reference result differs from the pinned transform', { code: 'RESULT_MISMATCH' });
+    verifyReceipt(receipt, binding, capability_id);
     return { result, production_preflight: { ...gate, policy_version: '1.0.0', policy_sha256: binding.runtime_scope_sha256 } };
   }
   const { route, policy, a, b } = plan;
@@ -466,6 +582,7 @@ async function convertReference(input: AgentInput, allowExtensions = false) {
   const checks: [string, Factor][] = [[from, a]];
   if (route !== 'checked_identity') checks.push([to, b]);
   for (const [uid, factor] of checks) {
+    if (route === 'temperature_reference' && uid === factor.ref) continue;
     const shifted = role === 'point' && Object.hasOwn(extensions.offsets, uid);
     for (const sample of shifted ? ['0', '1'] : ['1']) {
       const result = await execute(uid, factor.ref, { ...original, value: sample });
@@ -480,6 +597,7 @@ async function convertReference(input: AgentInput, allowExtensions = false) {
     input: original, from: { expression: from }, to: { expression: to },
     ...commonValue(value, a, b, from, to, role), binary64_status: 'finite',
   };
+  if (local) verifyArithmetic(input, result);
   verifyReceipt(receipt, binding, capability_id);
   return { result, production_preflight: { ...gate, route,
     verification_scope: 'reference_legs_only' as const, reference_unit_id: a.ref, legs,
@@ -493,6 +611,8 @@ export function convertUnits(input: AgentInput, options: AgentOptions): Promise<
 export async function convertUnits(source: AgentInput, options: AgentOptions) {
   if (options?.useCase !== 'standalone_low_risk')
     throw new UuceError('Confirm standalone_low_risk', { decision: 'NEED_CONTEXT', code: 'CONTEXT_REQUIRED' });
+  if (options.requireLocalCheck !== undefined && typeof options.requireLocalCheck !== 'boolean')
+    throw new UuceError('requireLocalCheck must be boolean', { code: 'INVALID_INPUT' });
   const input = { ...source };
   if (input.quantity_kind === 'temperature' && (input.role == null || input.role === ''))
     throw new UuceError('Specify point for a temperature reading or interval for a difference',
@@ -500,18 +620,96 @@ export async function convertUnits(source: AgentInput, options: AgentOptions) {
   if (![input.value, input.from_unit_id, input.to_unit_id, input.quantity_kind, input.role].every(v => typeof v === 'string' && v) ||
       Object.values(input).some(v => typeof v !== 'string' || !v)) throw new UuceError('Invalid inputs', { code: 'INVALID_INPUT' });
   if (options.binding !== undefined || options.policy !== undefined) {
-    if (equal(options.binding, referencePolicy.binding) && options.policy === undefined) return convertReference(input);
+    if (equal(options.binding, referencePolicy.binding) && options.policy === undefined) return convertReference(input, false);
     const binding = options.binding === undefined ? options.policy?.binding : options.binding;
     if (typeof binding !== 'object' || binding === null || !('numerical_policy' in binding)) throw new UuceError('Invalid named binding', { code: 'INVALID_TRUST_PIN' });
     return convertNamed({ ...input, snapshot: input.snapshot ?? binding.registry_version }, { ...options, binding });
   }
+  if (input.snapshot === undefined) {
+    const value = amount(input.value);
+    if (value === undefined) throw new UuceError('Value outside automatic policy', {decision:'DENY',code:'VALUE_OUTSIDE_POLICY'});
+    input.value = value;
+  }
   const groups: Record<string, string[]> = defaultPolicy.groups;
   const units = Object.hasOwn(groups, input.quantity_kind) ? groups[input.quantity_kind] : [];
   const roles = input.quantity_kind === 'temperature' ? ['point', 'interval'] : ['scalar'];
-  const named = input.from_unit_id !== input.to_unit_id && units.includes(input.from_unit_id) &&
+  const named = !input.value.startsWith('-') && input.from_unit_id !== input.to_unit_id && units.includes(input.from_unit_id) &&
     units.includes(input.to_unit_id) && roles.includes(input.role);
   const snapshot = input.snapshot ?? (named ? defaultPolicy.binding.registry_version : referencePolicy.binding.registry_version);
   if (snapshot === defaultPolicy.binding.registry_version)
     return convertNamed({ ...input, snapshot }, { ...options, binding: defaultPolicy.binding });
   return convertReference(input, input.snapshot === undefined);
+}
+
+function decimalRatio(text: string): Ratio {
+  if (typeof text !== 'string' || text.length > 100 || !/^-?\d+(?:\.\d+)?(?:[eE][+-]?\d{1,3})?(?![\s\S])/.test(text))
+    throw new UuceError('Invalid decimal', { code: 'RESULT_MISMATCH' });
+  const [digits, exponent = '0'] = text.split(/[eE]/);
+  const power = Number(exponent) - (digits.split('.')[1] ?? '').length;
+  const n = BigInt(digits.replace('.', ''));
+  return power >= 0 ? [n * 10n ** BigInt(power), 1n] : [n, 10n ** BigInt(-power)];
+}
+
+// Recompute all three projections locally, including offsets and symbolic pi.
+function verifyArithmetic(input: AgentInput, result: UuceResult | ReferenceResult) {
+  if (!matchesMeasurement(input, result))
+    throw new UuceError('Result differs from the pinned transforms', { code: 'RESULT_MISMATCH' });
+}
+
+function matchesMeasurement(args: AgentInput, result: UuceResult | ReferenceResult) {
+  const table: Record<string, string[]> = scales;
+  if (!Object.hasOwn(table, args.from_unit_id) || !Object.hasOwn(table, args.to_unit_id)) return false;
+  const [ref, a, b, p, x, y] = table[args.from_unit_id];
+  const [other, c, d, q, u, v] = table[args.to_unit_id];
+  if (ref !== other || result.binary64_status !== 'finite') return false;
+  const [amount, div] = decimalRatio(args.value);
+  let n = amount * BigInt(a), den = div * BigInt(b);
+  if (args.role === 'point') {
+    const common = BigInt(y) * BigInt(v);
+    n = n * common + den * (BigInt(x) * BigInt(v) - BigInt(u) * BigInt(y));
+    den *= common;
+  }
+  [n, den] = reduced(n * BigInt(d), den * BigInt(c));
+  const power = n ? Number(p) - Number(q) : 0;
+  if (!equal(result.exact, { numerator: String(n), denominator: String(den), pi_power: power })) return false;
+  const [piN, piD] = decimalRatio(measurementRules.pi);
+  if (power === 1) { n *= piN; den *= piD; }
+  else if (power === -1) { n *= piD; den *= piN; }
+  else if (power) return false;
+  return matchesProjections(result, n, den, false);
+}
+
+function matchesProjections(result: UuceResult | ReferenceResult, n: bigint, den: bigint, root: boolean) {
+  const [decimalN, decimalD] = decimalRatio(result.decimal);
+  if (!n) return !decimalN && result.binary64 === 0 && result.binary64_status === 'finite';
+  const magnitude = n < 0n ? -n : n, sign = n < 0n ? -1 : 1;
+  const dec = projection(magnitude, den, 10n, 34, root), binary = projection(magnitude, den, 2n, 53, root);
+  const shift = dec.exponent - 33;
+  const value = sign * Number(binary.digits) * 2 ** (binary.exponent - 52);
+  const status = !Number.isFinite(value) ? 'overflow' : value === 0 ? 'underflow' : 'finite';
+  return decimalN * 10n ** BigInt(Math.max(0, -shift)) ===
+      BigInt(sign) * dec.digits * decimalD * 10n ** BigInt(Math.max(0, shift)) &&
+    result.binary64_status === status && result.binary64 === (status === 'finite' ? value : null);
+}
+
+/** One application call with explicit fields. A plan alone never authorizes output. */
+export async function convertMeasurement(request: Measurement, options: Pick<AgentOptions, 'useCase'>) {
+  if (options?.useCase !== 'standalone_low_risk') return stop('CONTEXT_REQUIRED');
+  if (Object.keys(options).some(key => key !== 'useCase')) return stop('INVALID_INPUT');
+  const plan = prepareConversion(request);
+  if (plan.decision !== 'READY') return plan;
+  try {
+    const answer = await convertUnits(plan.inputs, { useCase: options.useCase });
+    // convertReference has already checked the full direct transform or each
+    // pinned factor and its reference sample. Repeat the small-table check
+    // only when both units belong to that table.
+    const local = [plan.inputs.from_unit_id, plan.inputs.to_unit_id].every(id => Object.hasOwn(scales,id));
+    if ((local ? !matchesMeasurement(plan.inputs, answer.result)
+         : answer.production_preflight.capability_id !== 'units.expressions'
+           || !['local_transforms','reference_factors'].includes(answer.production_preflight.arithmetic_check)) ||
+        !(Date.now() < timestamp(answer.production_preflight.expires_at))) return stop('UNVERIFIED');
+    return { ...plan, ...answer, decision: 'COMPLETE' as const, next_action: 'return_result' as const };
+  } catch (error) {
+    return error instanceof UuceError ? stop(error.code ?? 'UNVERIFIED', error.retryAfter) : stop('UNVERIFIED');
+  }
 }

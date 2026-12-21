@@ -1,0 +1,279 @@
+{
+  "units": {
+    "length": [
+      ["angstrom", "Å|Å", "angstroms?|ångströms?|埃米"],
+      ["nm", "nm", "nanometers?|nanometres?|纳米"],
+      ["pm", "", "picometers?|picometres?|皮米"],
+      ["nmi", "nmi", "nautical miles?|海里"],
+      ["m", "m", "meters?|metres?|米"],
+      ["mm", "mm", "millimeters?|millimetres?|毫米"],
+      ["cm", "cm", "centimeters?|centimetres?|厘米"],
+      ["dm", "dm", "decimeters?|decimetres?|分米"],
+      ["km", "km", "kilometers?|kilometres?|千米|公里"],
+      ["um", "um|µm|μm", "microns?|micrometers?|micrometres?|微米"],
+      ["in_i", "in_i", "inch|inches|英寸"],
+      ["mi_i", "mi", "(?:international )?miles?|英里"],
+      ["yd_i", "yd", "yards?|码"],
+      ["ly", "ly", "light[ -]?years?|光年"],
+      ["ft_i", "ft_i", "international (?:feet|foot|ft)|国际英尺"],
+      ["ft_us", "ft_us", "us survey (?:foot|feet|ft)|美国测量英尺|美制测量英尺"],
+      ["dam", "dam", "de[ck]amet(?:er|re)s?"],
+      ["hm", "hm", "hectomet(?:er|re)s?"]
+    ],
+    "area": [
+      ["mm2", "mm2|mm²|mm\\^2", "square (?:millimeters?|millimetres?)|平方毫米"],
+      ["m2", "m2|m²|m\\^2", "square (?:meters?|metres?)|平方米"],
+      ["km2", "km2|km²|km\\^2", "square (?:kilometers?|kilometres?)|平方千米|平方公里"],
+      ["cm2", "cm2|cm²|cm\\^2", "square (?:centimeters?|centimetres?)|平方厘米"],
+      ["smi_i", "mi\\^2|mi²|mile\\^2", "square miles?|平方英里"],
+      ["ft2_i", "ft2_i", "square international (?:foot|feet)|平方国际英尺"],
+      ["ha", "ha", "hectares?|公顷"],
+      ["are", "", "ares|公亩"]
+    ],
+    "mass": [
+      ["ug", "ug|µg|μg", "micrograms?|微克"],
+      ["kg", "kg", "kilograms?|kilos?|千克|公斤"],
+      ["g", "g", "grams?|克"],
+      ["mg", "mg", "milligrams?|毫克"],
+      ["lb_av", "lb|lbs", "(?:avoirdupois )?pounds?|磅"],
+      ["t", "t", "tonnes?|metric (?:tons?|t)|公吨|吨"],
+      ["ton_us", "ton_us", "(?:us )?short tons?|us (?:tons?|t)|美制短吨|短吨"],
+      ["ton_uk", "ton_uk", "(?:uk |imperial )?long tons?|imperial (?:tons?|t)|英制长吨|长吨"],
+      ["oz_av", "oz_av", "avoirdupois (?:oz|ounces?)|常衡盎司"],
+      ["oz_tr", "oz_tr", "troy (?:oz|ounces?)|金衡盎司"],
+      ["oz_m", "oz_m", "metric (?:oz|ounces?)|公制盎司"],
+      ["st", "st", "stones?|英石"],
+      ["catty_metric_gnu", "", "mainland chinese jin|市斤|大陆斤|中国大陆的?斤"],
+      ["jin_600g_tw", "", "taiwan jin|台斤|臺斤"],
+      ["catty_sima_hk", "", "hong kong catty|香港司马斤|香港斤"],
+      ["catty_legal_macao", "", "macao catty|澳门斤"],
+      ["cg", "cg", "centigrams?|厘克"],
+      ["dg", "dg", "decigrams?|分克"],
+      ["dag", "dag", "de[ck]agrams?"],
+      ["hg", "hg", "hectograms?"]
+    ],
+    "duration": [
+      ["ns", "ns", "nanoseconds?|纳秒"],
+      ["us", "µs|μs", "microseconds?|微秒"],
+      ["ps", "ps", "picoseconds?|皮秒"],
+      ["ms", "ms", "milliseconds?|毫秒"],
+      ["s", "s", "seconds?|秒"],
+      ["min", "min", "minutes?|分钟"],
+      ["h", "h|hr", "hours?|小时"],
+      ["d", "d", "days?|天"],
+      ["week", "", "weeks?|星期|周"],
+      ["a_j", "a_j", "julian years?|儒略年"],
+      ["mo_j", "mo_j", "julian months?|儒略月"]
+    ],
+    "volume": [
+      ["uL", "uL|µL|μL", "microliters?|microlitres?|微升"],
+      ["cm3", "cm3|cm³|cm\\^3", "cubic (?:centimeters?|centimetres?)|立方厘米"],
+      ["mm3", "mm3|mm³|mm\\^3", "cubic (?:millimeters?|millimetres?)|立方毫米"],
+      ["L", "L|l", "liters?|litres?|升"],
+      ["mL", "mL|ml", "milliliters?|millilitres?|毫升"],
+      ["m3", "m3|m³|m\\^3", "cubic (?:meters?|metres?)|立方米"],
+      ["qt_us", "qt_us", "us (?:liquid )?quarts?|美制夸脱"],
+      ["qt_imp", "qt_imp", "(?:imperial|uk) quarts?|英制夸脱"],
+      ["gal_us", "gal_us", "us (?:liquid )?gallons?|美制(?:液体)?加仑"],
+      ["gal_imp", "gal_imp", "(?:imperial|uk) gallons?|英制加仑"],
+      ["pt_us", "pt_us", "us (?:liquid )?pints?|美制品脱"],
+      ["pt_imp", "pt_imp", "(?:imperial|uk) pints?|英制品脱"],
+      ["floz_us", "floz_us", "us fluid ounces?|美制液量盎司"],
+      ["floz_imp", "floz_imp", "(?:imperial|uk) fluid ounces?|英制液量盎司"],
+      ["cup_us", "cup_us", "us (?:customary )?cups?|美制杯"],
+      ["tbsp_us", "tbsp_us", "us (?:customary )?tablespoons?|美制汤匙"],
+      ["tsp_us", "tsp_us", "us (?:customary )?teaspoons?|美制茶匙"],
+      ["cL", "cL", "centilit(?:er|re)s?|厘升"],
+      ["dL", "dL", "decilit(?:er|re)s?|分升"],
+      ["daL", "daL", "de[ck]alit(?:er|re)s?"],
+      ["hL", "hL", "hectolit(?:er|re)s?"],
+      ["kL", "kL", "kilolit(?:er|re)s?|千升"]
+    ],
+    "pressure": [
+      ["GPa", "GPa", "gigapascals?|吉帕"],
+      ["mbar", "mbar", "millibars?|毫巴"],
+      ["Torr", "Torr", "torrs?|托"],
+      ["Pa", "Pa", "pascals?|帕斯卡|帕"],
+      ["atm", "atm|atms", "(?:standard )?atmospheres?|标准大气压"],
+      ["Ba", "Ba", "baryes?"],
+      ["psi", "psi", "pounds?-force per square inch"],
+      ["mPa", "mPa", "millipascals?|毫帕"],
+      ["kPa", "kPa", "kilopascals?|千帕"],
+      ["hPa", "hPa", "hectopascals?|百帕"],
+      ["MPa", "MPa", "megapascals?|兆帕"],
+      ["bar", "bar", "bars?|巴"],
+      ["cPa", "cPa", "centipascals?|厘帕"],
+      ["dPa", "dPa", "decipascals?|分帕"],
+      ["daPa", "daPa", "de[ck]apascals?"]
+    ],
+    "temperature": [
+      ["K", "K", "kelvins?|开尔文"],
+      ["mK", "mK", "millikelvins?|毫开尔文"],
+      ["kK", "kK", "kilokelvins?|千开尔文"],
+      ["cK", "cK", "centikelvins?|厘开尔文"],
+      ["dK", "dK", "decikelvins?|分开尔文"],
+      ["hK", "hK", "hectokelvins?|百开尔文"],
+      ["daK", "daK", "decakelvins?|十开尔文"],
+      ["degC", "°C|℃|degC", "(?:degrees? celsius|celsius(?: degrees?)?)|摄氏度|摄氏温度"],
+      ["degF", "°F|℉|degF", "(?:degrees? fahrenheit|fahrenheit(?: degrees?)?)|华氏度|华氏温度"],
+      ["degR", "°R|degR", "(?:degrees? )?rankine|兰氏度"]
+    ],
+    "speed": [
+      ["m_s", "m/s", "met(?:er|re)s? per second|米每秒"],
+      ["km_h", "km/h|kph", "kilomet(?:er|re)s? per hour|千米每小时|公里每小时"],
+      ["kn", "kn", "knots?|海里每小时"],
+      ["ft_s", "ft_s", "international (?:feet|foot) per second|国际英尺每秒"],
+      ["mph", "mph", "miles per hour|英里每小时"]
+    ],
+    "energy": [
+      ["MJ", "MJ", "megajoules?|兆焦耳?"],
+      ["GJ", "GJ", "gigajoules?|吉焦耳?"],
+      ["MWh", "MWh", "megawatt[ -]?hours?|兆瓦时"],
+      ["J", "J", "joules?|焦耳"],
+      ["kJ", "kJ", "kilojoules?|千焦耳|千焦"],
+      ["cal_th", "cal_th", "thermochemical calories?|热化学卡"],
+      ["cal_IT", "cal_IT", "international table calories?|国际蒸汽表卡"],
+      ["kWh", "kWh", "kilowatt[ -]hours?|千瓦时"],
+      ["Wh", "Wh", "watt[ -]hours?|瓦时"]
+    ],
+    "power": [
+      ["MW", "MW", "megawatts?|兆瓦"],
+      ["mW", "mW", "milliwatts?|毫瓦"],
+      ["GW", "GW", "gigawatts?|吉瓦"],
+      ["uW", "uW|µW|μW", "microwatts?|微瓦"],
+      ["W", "W", "watts?|瓦特|瓦"],
+      ["kW", "kW", "kilowatts?|千瓦"]
+    ],
+    "electric_current": [
+      ["uA", "uA|µA|μA", "microamperes?|microamps?|微安"],
+      ["nA", "nA", "nanoamperes?|nanoamps?|纳安"],
+      ["A", "A", "amperes?|amps?|安培"],
+      ["mA", "mA", "milliamp(?:ere)?s?|毫安"],
+      ["cA", "cA", "centiamp(?:ere)?s?|厘安培"],
+      ["dA", "dA", "deciamp(?:ere)?s?|分安培"],
+      ["daA", "daA", "de[ck]aamp(?:ere)?s?"],
+      ["hA", "hA", "hectoamp(?:ere)?s?"],
+      ["kA", "kA", "kiloamp(?:ere)?s?|千安培"]
+    ],
+    "electric_potential": [
+      ["kV", "kV", "kilovolts?|千伏"],
+      ["uV", "uV|µV|μV", "microvolts?|微伏"],
+      ["nV", "nV", "nanovolts?|纳伏"],
+      ["V", "V", "volts?|伏特|伏"],
+      ["mV", "mV", "millivolts?|毫伏"]
+    ],
+    "frequency": [
+      ["GHz", "GHz", "gigahertz|吉赫兹?"],
+      ["THz", "THz", "terahertz|太赫兹?"],
+      ["Hz", "Hz", "hertz|赫兹"],
+      ["kHz", "kHz", "kilohertz|千赫兹"],
+      ["MHz", "MHz", "megahertz|兆赫兹"],
+      ["mHz", "mHz", "millihertz|毫赫兹"],
+      ["cHz", "cHz", "centihertz|厘赫兹"],
+      ["dHz", "dHz", "decihertz|分赫兹"],
+      ["daHz", "daHz", "de[ck]ahertz"],
+      ["hHz", "hHz", "hectohertz"]
+    ],
+    "angular_velocity": [
+      ["rad_s", "rad/s", "radians? per second|弧度每秒"],
+      ["rpm", "RPM|rpm", "revolutions? per minute|转每分钟"]
+    ],
+    "radioactivity": [
+      ["Ci", "Ci", "curies?|居里"],
+      ["Bq", "Bq", "becquerels?|贝可勒尔"]
+    ],
+    "force": [
+      ["dyn", "dyn", "dynes?|达因"],
+      ["lbf", "lbf", "pounds?-force|磅力"],
+      ["N", "N", "newtons?|牛顿"],
+      ["mN", "mN", "millinewtons?|毫牛顿"],
+      ["cN", "cN", "centinewtons?|厘牛顿"],
+      ["dN", "dN", "decinewtons?|分牛顿"],
+      ["daN", "daN", "de[ck]anewtons?"],
+      ["hN", "hN", "hectonewtons?"],
+      ["kN", "kN", "kilonewtons?|千牛顿"]
+    ],
+    "product": [
+      [null, "N(?: *[*·⋅] *| )m", "newton[ -]met(?:er|re)s?|牛顿[·⋅]?米|牛米"]
+    ],
+    "resistance": [
+      ["ohm", "Ω", "ohms?|欧姆"],
+      ["kohm", "kΩ", "kiloohms?|千欧姆?"],
+      ["Mohm", "MΩ", "megaohms?|兆欧姆?"],
+      ["mohm", "mΩ", "milliohms?|毫欧姆?"],
+      ["uohm", "uΩ|μΩ|µΩ", "microohms?|微欧姆?"]
+    ],
+    "capacitance": [
+      ["F", "", "farads?|法拉"],
+      ["mF", "mF", "millifarads?|毫法拉?"],
+      ["uF", "uF|µF|μF", "microfarads?|微法拉?"],
+      ["nF", "nF", "nanofarads?|纳法拉?"],
+      ["pF", "pF", "picofarads?|皮法拉?"]
+    ],
+    "inductance": [
+      ["H", "H", "henries|henry|亨利"],
+      ["mH", "mH", "millihenries|millihenry|毫亨利?"],
+      ["uH", "uH|µH|μH", "microhenries|microhenry|微亨利?"],
+      ["nH", "nH", "nanohenries|nanohenry|纳亨利?"]
+    ],
+    "electric_charge": [
+      ["Ah", "Ah", "ampere[ -]?hours?|安时"],
+      ["mAh", "mAh", "milliampere[ -]?hours?|毫安时"],
+      ["C", "", "coulombs?|库仑"],
+      ["mC", "mC", "millicoulombs?|毫库仑"]
+    ],
+    "information_rate": [
+      ["bit_s", "bit/s|bps", "bits? per second|比特每秒"],
+      ["kbit_s", "kbit/s|kbps", "kilobits? per second|千比特每秒"],
+      ["Mbit_s", "Mbit/s|Mbps", "megabits? per second|兆比特每秒"],
+      ["Gbit_s", "Gbit/s|Gbps", "gigabits? per second|吉比特每秒"],
+      ["byte_s", "B/s", "bytes? per second|字节每秒"]
+    ],
+    "information": [
+      ["kB", "kB", "kilobytes?|千字节"],
+      ["MB", "MB", "megabytes?|兆字节"],
+      ["GB", "GB", "gigabytes?|吉字节"],
+      ["TB", "TB", "terabytes?|太字节"],
+      ["TiB", "TiB", "tebibytes?|太比字节"],
+      ["byte", "B", "bytes?|字节"],
+      ["bit", "bit", "bits?|比特"],
+      ["KiB", "KiB", "kibibytes?|千比字节"],
+      ["MiB", "MiB", "mebibytes?|兆比字节"],
+      ["GiB", "GiB", "gibibytes?|吉比字节"]
+    ],
+    "luminous_intensity": [
+      ["cd", "cd", "candelas?|坎德拉"],
+      ["mcd", "mcd", "millicandelas?|毫坎德拉"],
+      ["ccd", "ccd", "centicandelas?|厘坎德拉"],
+      ["dcd", "dcd", "decicandelas?|分坎德拉"],
+      ["dacd", "dacd", "de[ck]acandelas?"],
+      ["hcd", "hcd", "hectocandelas?"],
+      ["kcd", "kcd", "kilocandelas?|千坎德拉"]
+    ],
+    "amount_of_substance": [
+      ["mol", "mol", "moles?|摩尔"],
+      ["mmol", "mmol", "millimoles?|毫摩尔"],
+      ["cmol", "cmol", "centimoles?|厘摩尔"],
+      ["dmol", "dmol", "decimoles?|分摩尔"],
+      ["damol", "damol", "de[ck]amoles?"],
+      ["hmol", "hmol", "hectomoles?"],
+      ["kmol", "kmol", "kilomoles?|千摩尔"]
+    ]
+  },
+  "ambiguous": [
+    ["barrel", "bbls?|barrels?", ["bbl_us", "bbl_liq_us", "bbl_dry_us", "bbl_beer_us", "bbl_cran_us", "bbl_imp", "bbl_uk_pet_qudt"]],
+    ["gallon", "gallons?|gal|加仑", ["gal_us", "gal_imp"]],
+    ["ton", "tons?", ["ton_us", "ton_uk", "t"]],
+    ["foot", "foot|feet|ft|英尺", ["ft_i", "ft_us"]],
+    ["jin", "斤|jin|catty", ["catty_metric_gnu", "jin_600g_tw", "catty_sima_hk", "catty_legal_macao"]],
+    ["pint", "pints?|pt|品脱", ["pt_us", "pt_imp"]],
+    ["quart", "quarts?|qt|夸脱", ["qt_us", "qt_imp"]],
+    ["calorie", "calories?|cal|卡路里", ["cal_th", "cal_IT"]],
+    ["duration", "years?|yr|months?|年|月", []],
+    ["fluid ounce", "fluid ounces?|fl oz|液量盎司", ["floz_us", "floz_imp"]],
+    ["ounce", "oz|ounces?|盎司", ["oz_av", "oz_tr", "oz_m"]],
+    ["cup", "cups?|杯", ["cup_us"]],
+    ["tablespoon", "tablespoons?|tbsp|汤匙", ["tbsp_us"]],
+    ["teaspoon", "teaspoons?|tsp|茶匙", ["tsp_us"]]
+  ]
+}

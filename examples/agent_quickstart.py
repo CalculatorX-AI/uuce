@@ -15,7 +15,7 @@ requests = [
 
 for request in requests:
     try:
-        reply = convert_units(request, use_case="standalone_low_risk")
+        reply = convert_units(request, use_case="standalone_low_risk", require_local_check=True)
     except UuceError as error:
         if error.decision not in ("NEED_CONTEXT", "DENY"):
             raise

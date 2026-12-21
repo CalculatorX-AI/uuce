@@ -22,7 +22,7 @@ class ReferenceRoutingTest(unittest.TestCase):
         self.receipt = {
             "contract": "calculatorx-cvp-production-receipt-v1", "issuer": "https://www.calculatorx.com",
             **self.policy, "checked_at": stamp(now), "expires_at": stamp(now + timedelta(days=7)),
-            "production_freshness": "CURRENT", "attestation_id": "a" * 64,
+            "verification_status": "VERIFIED", "production_freshness": "CURRENT", "attestation_id": "a" * 64,
         }
         self.scope = {"coverage_sha256": self.pins["coverage_sha256"],
                       "units": {"cx:ly": ["cx:m", [["length", "scalar"]]]}}
@@ -73,6 +73,22 @@ class ReferenceRoutingTest(unittest.TestCase):
             with self.assertRaisesRegex(UuceError, "receipt"):
                 convert_units(self.input, **self.options)
             self.assertEqual(network.call_count, 8)
+
+    def test_direct_checks_and_strict_mode(self):
+        with patch("uuce_agent.uuce.request_json", side_effect=self.dispatch) as network:
+            self.result.update(decimal="1", binary64=1, exact=dict(numerator="1", denominator="1", pi_power=0))
+            with self.assertRaises(UuceError) as error:
+                convert_units(self.input, **self.options)
+            self.assertEqual(error.exception.code, "RESULT_MISMATCH")
+            self.scope["units"]["cx:unknown"] = self.scope["units"]["cx:ly"]
+            network.reset_mock()
+            with self.assertRaises(UuceError) as error:
+                convert_units(dict(self.input, from_unit_id="cx:unknown"), require_local_check=True, **self.options)
+            self.assertEqual(error.exception.code, "LOCAL_CHECK_UNAVAILABLE")
+            network.assert_not_called()
+            del self.receipt["verification_status"]
+            with self.assertRaisesRegex(UuceError, "receipt"):
+                convert_units(self.input, **self.options)
 
     def test_two_reference_legs(self):
         self.scope["units"].update({key: ["cx:m", [["length", "scalar"]]] for key in ("cx:km", "cx:m")})

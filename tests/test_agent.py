@@ -21,7 +21,7 @@ class AgentTest(unittest.TestCase):
         stamp = lambda time: time.isoformat(timespec="milliseconds").replace("+00:00", "Z")
         receipt = {
             "contract": RECEIPT_CONTRACT, "issuer": ORIGIN, "capability_id": "units.convert",
-            "calculation_version": "0.1.1", "production_freshness": "CURRENT", "binding": binding,
+            "calculation_version": "0.1.1", "verification_status": "VERIFIED", "production_freshness": "CURRENT", "binding": binding,
             "attestation_id": "b" * 64, "checked_at": stamp(now - timedelta(hours=1)),
             "expires_at": stamp(now + timedelta(days=7, hours=-1)),
         }
@@ -82,7 +82,7 @@ class AgentTest(unittest.TestCase):
                     "execution_projection_sha256": binding["execution_projection_sha256"],
                 },
                 "result": {
-                    "exact": exact, "decimal": str(value), "binary64": value, "binary64_status": "finite",
+                    "exact": exact, "decimal": "0.2094395102393195492308428922186335" if power else str(value), "binary64": value, "binary64_status": "finite",
                     "numerical_policy": binding["numerical_policy"],
                     "input": {"value": "2", "quantity_kind": kind, "role": role},
                     "from": {"unit_id": source}, "to": {"unit_id": target},
@@ -99,6 +99,45 @@ class AgentTest(unittest.TestCase):
                 converted = convert_units(inputs, binding=binding, use_case="standalone_low_risk")
                 self.assertEqual(request.call_args.kwargs["body"]["policy_version"], "1.2.0")
                 self.assertEqual(converted["result"]["exact"], exact)
+                self.assertEqual(converted["production_preflight"]["arithmetic_check"], "local_transforms")
+            for mutation in (dict(decimal="42"), dict(binary64=42),
+                             dict(exact=dict(exact, pi_power=-power) if power else dict(exact, numerator="42")),
+                             dict(decimal="42", binary64=42, exact=dict(numerator="42", denominator="1", pi_power=0))):
+                with self.subTest(kind=kind, mutation=mutation), patch(
+                        "uuce_agent.preflight.request_json", side_effect=[(200, receipt), (200, gate)]), patch(
+                        "uuce_agent.uuce.request_json", return_value=(200, dict(response, result={**response["result"], **mutation}))):
+                    with self.assertRaises(UuceError) as error:
+                        convert_units(inputs, use_case="standalone_low_risk")
+                    self.assertEqual(error.exception.code, "RESULT_MISMATCH")
+
+    def test_expires_during_execution(self):
+        case, receipt, reply = self.production_fixture()
+        with patch("uuce_agent.preflight.request_json", side_effect=[(200, receipt), (200, reply)]), patch(
+                "uuce_agent.uuce.request_json", return_value=(200, {})), patch(
+                "uuce_agent.uuce.check_uuce_result", return_value={
+                    "decimal": "6.561679790026246719160104986876640",
+                    "binary64": 2500/381, "binary64_status": "finite",
+                    "exact": {"numerator": "2500", "denominator": "381", "pi_power": 0}}), patch(
+                "uuce_agent.preflight.datetime", wraps=datetime) as clock:
+            now = datetime.now(timezone.utc)
+            clock.now.side_effect = [now, now, now + timedelta(days=7)]
+            with self.assertRaisesRegex(UuceError, "expired"):
+                convert_units(case["inputs"], use_case="standalone_low_risk")
+
+    def test_explicit_receipt_status_required(self):
+        for key in ("verification_status", "production_freshness"):
+            for value in (None, "", "FAILED", "missing"):
+                case, receipt, reply = self.production_fixture()
+                if value == "missing":
+                    del receipt[key]
+                else:
+                    receipt[key] = value
+                with patch("uuce_agent.preflight.request_json", return_value=(200, receipt)) as preflight, patch(
+                        "uuce_agent.uuce.request_json") as execute:
+                    with self.assertRaisesRegex(UuceError, "receipt"):
+                        convert_units(case["inputs"], use_case="standalone_low_risk")
+                    preflight.assert_called_once()
+                    execute.assert_not_called()
 
     def test_explicit_legacy_policy_keeps_the_original_contract(self):
         case, receipt, reply = self.production_fixture()
@@ -128,7 +167,9 @@ class AgentTest(unittest.TestCase):
         sdk = {"binding": receipt["binding"], "use_case": "standalone_low_risk", "policy": policy}
         with patch("uuce_agent.preflight.request_json", side_effect=[(200, receipt), (200, approved_mass)]), \
                 patch("uuce_agent.uuce.request_json", return_value=(200, {})) as execute, \
-                patch("uuce_agent.uuce.check_uuce_result", return_value={"decimal": "2e3"}):
+                patch("uuce_agent.uuce.check_uuce_result", return_value={
+                    "decimal": "2e3", "binary64": 2000, "binary64_status": "finite",
+                    "exact": {"numerator": "2000", "denominator": "1", "pi_power": 0}}):
             converted = convert_units(mass, **sdk)
         execute.assert_called_once()
         self.assertEqual(converted["production_preflight"]["policy_version"], "1.1.0")

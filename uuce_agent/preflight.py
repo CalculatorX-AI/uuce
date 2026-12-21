@@ -61,7 +61,7 @@ def _receipt_expiry(receipt, version, binding, capability="units.convert"):
     attestation_id = receipt.get("attestation_id")
     if (receipt.get("contract") != RECEIPT_CONTRACT or receipt.get("issuer") != ORIGIN
             or receipt.get("capability_id") != capability or receipt.get("calculation_version") != version
-            or receipt.get("verification_status", "VERIFIED") != "VERIFIED"
+            or receipt.get("verification_status") != "VERIFIED"
             or receipt.get("production_freshness") != "CURRENT" or receipt.get("binding") != binding
             or not isinstance(attestation_id, str) or not SHA256.fullmatch(attestation_id)):
         raise ProbeError("Production receipt is not current or differs from the trusted pins")
@@ -136,3 +136,4 @@ def approve(version, binding, inputs, report, *, policy=None):
     _receipt_expiry(receipt, version, binding)
     report.update(decision="ALLOW", code=code, **policy_pins,
                   attestation_id=receipt["attestation_id"], expires_at=receipt["expires_at"])
+    return receipt

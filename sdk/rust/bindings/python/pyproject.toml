@@ -10,6 +10,9 @@ description = "Offline registered-unit conversion with the UUCE Rust core"
 license = "MIT"
 license-files = ["LICENSE-MIT"]
 
+[project.optional-dependencies]
+arrays = ["numpy>=1.23"]
+
 [tool.maturin]
 module-name = "uuce_native._native"
 python-source = "python"

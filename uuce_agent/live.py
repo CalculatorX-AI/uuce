@@ -27,7 +27,7 @@ class NoRedirect(HTTPRedirectHandler):
 
 def request_json(url, *, body=None, statuses=(200,), version=None, sha256=None):
     limit = 4 * 1024 * 1024 if sha256 else MAX_RESPONSE_BYTES
-    headers = {"Accept": "application/json", "User-Agent": "uuce-agent/0.6"}
+    headers = {"Accept": "application/json", "User-Agent": "uuce-agent/0.9.0"}
     if body is not None:
         headers["Content-Type"] = "application/json"
     if version is not None:

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "uuce-agent"
-version = "0.6.1"
+version = "0.18.5"
 description = "CalculatorX UUCE Agent client for low-risk, receipt-checked unit conversions"
 requires-python = ">=3.9"
 readme = "README.md"
@@ -19,4 +19,4 @@ Documentation = "https://www.calculatorx.com/developers/units#agent-quickstart"
 packages = ["uuce_agent"]
 
 [tool.setuptools.package-data]
-uuce_agent = ["uuce-agent-policy-1.2.0.json", "uuce-reference-policy-1.0.0.json", "uuce-common-reference-1.0.0.json", "uuce-reference-extensions-1.1.0.json"]
+uuce_agent = ["pint-0.26.2.json", "vocabulary.json", "directory-names.json", "directory-terms.json", "phrases.json", "scales.json", "reference-transforms.json", "measurement.json", "uuce-agent-policy-1.2.0.json", "uuce-reference-policy-1.0.0.json", "uuce-common-reference-1.0.0.json", "uuce-reference-extensions-1.2.0.json"]

@@ -1,10 +1,32 @@
 """Local expression conversion using the published Node.js replay artifact."""
 
 import hashlib
+import re
+from functools import lru_cache
 import json
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
+
+
+@lru_cache(maxsize=1)
+def _pint():
+    return json.loads(Path(__file__).with_name("pint-0.26.2.json").read_bytes())
+
+
+def _adapt(request):
+    if (request["syntax"] != "pint-0.26.2" or request["snapshot"] != _pint()["snapshot"] or
+            not all(isinstance(request.get(k), str) and len(request[k]) <= 160 for k in ("from", "to"))):
+        return request
+    profile = _pint()
+    def expand(text):
+        text = re.sub(r"[A-Za-z][A-Za-z0-9_]*", lambda m: profile["aliases"].get(m[0], m[0]), text)
+        return re.sub(r"\*\*(?=\s*[-+]?[0-9])", "^", text)
+    a, b = (expand(request[k]) for k in ("from", "to"))
+    pair = [profile["direct"].get(x.strip()) for x in (a, b)]
+    if request.get("role") == "scalar" and all(r and r[0] == request.get("quantity_kind") for r in pair):
+        return {**request, "syntax":"uuce-expression-1", "from":pair[0][1], "to":pair[1][1]}
+    return {**request, "from":a, "to":b}
 
 
 class ExpressionRegistry:
@@ -33,11 +55,20 @@ class ExpressionRegistry:
             if item.get("snapshot", self.snapshot) != self.snapshot or item.get("syntax", self.syntax) != self.syntax:
                 raise ValueError("Input snapshot or syntax differs from this registry")
             requests.append({**item, "snapshot": self.snapshot, "syntax": self.syntax})
+        adapted = list(map(_adapt, requests))
         process = subprocess.run(
-            ["node", str(self._module)], input=json.dumps(requests), text=True,
+            ["node", str(self._module)], input=json.dumps(adapted), text=True,
             capture_output=True, check=True,
         )
-        return json.loads(process.stdout)
+        answers = json.loads(process.stdout)
+        for original, actual, answer in zip(requests, adapted, answers):
+            if original != actual and "result" in answer:
+                result = answer["result"]
+                result["source_adapter"] = dict(version="1", **{k:actual[k] for k in ("syntax","from","to")})
+                result["syntax"] = original["syntax"]
+                for side in ("from", "to"):
+                    result[side]["expression"] = original[side]
+        return answers
 
     def convert(self, value, source, target, *, quantity_kind, role):
         return self.convert_many([{

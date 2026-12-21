@@ -1,7 +1,6 @@
 """Application-owned binding and rendering for a single low-risk conversion."""
 from copy import deepcopy
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
 from decimal import InvalidOperation
 from fractions import Fraction
 import json
@@ -9,11 +8,18 @@ import re
 from typing import Optional
 
 from uuce_agent import UuceError, __version__ as client_version, convert_units
-from .intent import inspect_request, _inspect_request, _normalize
-from .units import scan, _VOCAB
-from .verification import checked_value, check_reference_steps
+from .intent import inspect_request
+from .directory import find_units
+from .feedback import language, translated
+from .clarification import _LABELS, clarify_request
+from .proposal import propose_binding
+from .candidate import (CANDIDATE_SCHEMA, GROUNDED_CANDIDATE_SCHEMA, QUOTED_CANDIDATE_SCHEMA,
+                        OMITTED, corroborate, check_candidate, paired_request)
+from uuce_agent.verification import checked_value, check_reference_steps, check_echo
 
-__all__ = ["TOOL", "resolve", "inspect_request", "Outcome", "request_conversion", "submit_conversion", "clarify_request"]
+__all__ = ["TOOL", "resolve", "inspect_request", "Outcome", "request_conversion", "submit_conversion", "clarify_request",
+           "ConversionSession", "CANDIDATE_SCHEMA", "GROUNDED_CANDIDATE_SCHEMA", "QUOTED_CANDIDATE_SCHEMA",
+           "check_candidate", "find_units"]
 
 TOOL = {
     "type": "function",
@@ -26,95 +32,41 @@ TOOL = {
 }
 
 _QUESTIONS = {
+    "CONTEXT_REQUIRED": ("Supply the activity or arbitrary-unit reference in the measurement fields.",
+                         "请在测量字段中提供活性单位或任意单位的参考基准。"),
+    "ROUNDING": ("For a non-integer result, please repeat the conversion requesting the exact value.",
+                 "结果不是整数。请重新提交换算请求并指定返回精确值。"),
+    "CANDIDATE_MISMATCH": ("No conversion ran. Please restate the amount, input unit, output unit and "
+                           "measurement type in one request. Verification is still required.",
+                           "未执行换算。请在同一条消息中重新说明数值、原单位、目标单位和量种。仍需验证结果。"),
+    "RESTATE": ("Please restate the amount, both units and the intended convention.",
+                "请重新说明数值、原单位、目标单位和采用的约定。"),
     "KIND_CONFLICT": ("The stated quantity conflicts with the units. Which should change?",
                       "物理量与单位不一致，请确认要换算的物理量和单位。"),
     "IDENTITY_CONFLICT": ("Should I keep the original unit or convert to the different target?",
                           "要保留原单位，还是换成指定的另一单位？"),
     "UNIT_CONVENTION": ("Which unit convention or region do you mean?", "请明确单位制或地区。"),
     "UNIT_PAIR": ("Which source and target units should I use?", "请明确原单位和目标单位。"),
+    "NUMBER_FORMAT": ("Please use a decimal point without grouping separators.", "请使用小数点，去掉数字分组符。"),
     "AMOUNT": ("What single amount should I convert?", "请提供一个待换算的数值。"),
     "TEMPERATURE_ROLE": ("Is this a temperature reading or a temperature difference?", "这是温度读数还是温差？"),
     "WORK_OR_TORQUE": ("Does N·m represent work (energy) or torque?", "这里的牛顿米表示功（能量）还是力矩（扭矩）？"),
     "SIMPLE_REQUEST": ("Please restate one amount, its unit and the desired unit.", "请用一个数值、原单位和目标单位重新表述。"),
 }
 
-_LABELS = {
-    "gal_us": ("US liquid gallon", "美制液体加仑"), "gal_imp": ("imperial gallon", "英制加仑"),
-    "ft_us": ("US survey foot", "美国测量英尺"), "ft_i": ("international foot", "国际英尺"),
-    "ton_us": ("US short ton", "美制短吨"), "ton_uk": ("UK long ton", "英制长吨"), "t": ("metric ton", "公吨"),
-    "catty_metric_gnu": ("mainland Chinese jin", "市斤"), "jin_600g_tw": ("Taiwan jin", "台斤"),
-    "catty_sima_hk": ("Hong Kong catty", "香港司马斤"), "catty_legal_macao": ("Macao catty", "澳门斤"),
-    "pt_us": ("US liquid pint", "美制品脱"), "pt_imp": ("imperial pint", "英制品脱"),
-    "qt_us": ("US liquid quart", "美制夸脱"), "qt_imp": ("imperial quart", "英制夸脱"),
-    "cal_th": ("thermochemical calorie", "热化学卡"), "cal_IT": ("International Table calorie", "国际蒸汽表卡"),
-    "floz_us": ("US fluid ounce", "美制液量盎司"), "floz_imp": ("imperial fluid ounce", "英制液量盎司"),
-    "cup_us": ("US customary cup", "美制杯"), "tbsp_us": ("US tablespoon", "美制汤匙"),
-    "tsp_us": ("US teaspoon", "美制茶匙"),
-}
-
-_REGIONS = {
-    "us": ("gal_us", "pt_us", "qt_us", "floz_us", "ton_us"),
-    "imperial": ("gal_imp", "pt_imp", "qt_imp", "floz_imp", "ton_uk"),
-    "us survey": ("ft_us",), "international": ("ft_i",),
-    "mainland": ("catty_metric_gnu",), "taiwan": ("jin_600g_tw",),
-    "hong kong": ("catty_sima_hk",), "macao": ("catty_legal_macao",),
-}
-_ALIASES = {"美制": "us", "英制": "imperial", "uk": "imperial", "国际": "international",
-            "美国测量": "us survey", "大陆": "mainland", "中国大陆": "mainland", "台湾": "taiwan",
-            "香港": "hong kong", "澳门": "macao", "臺斤": "台斤"}
-
-
-def clarify_request(original, reply):
-    """Bind one explicit user-channel choice to the application's saved question.
-
-    Returns a full request for normal authorization. Never expose this as a model tool.
-    """
-    if not isinstance(reply, str) or len(reply) > 100:
-        raise ValueError("Expected a user choice")
-    intent = inspect_request(original)
-    if intent.status != "CLARIFY":
-        raise ValueError("No pending clarification")
-    text = _normalize(original)
-    choice = reply.strip().casefold()
-    choice = _ALIASES.get(choice, choice)
-    updated = None
-    if intent.reason == "UNIT_CONVENTION":
-        slots = [(i, j) for i, j, item in scan(text) if item[0] is None]
-        matches = [uid[3:] for uid in intent.choices if uid[3:] in _REGIONS.get(choice, ())
-                   or choice in (uid.casefold(), *[x.casefold() for x in _LABELS[uid[3:]]])]
-        if len(slots) == len(matches) == 1:
-            i, j = slots[0]
-            chinese = bool(re.search(r"[\u3400-\u9fff]", text))
-            updated = text[:i] + _LABELS[matches[0]][int(chinese)] + text[j:]
-    elif intent.reason == "TEMPERATURE_ROLE":
-        role = None
-        if choice in ("temperature difference", "difference", "interval", "delta", "温差", "温度差", "变化量"):
-            role = "interval"
-        elif choice in ("temperature reading", "reading", "point", "读数", "温度点", "温度读数"):
-            role = "point"
-        resolved = _inspect_request(original, temperature_choice=role)
-        if resolved.status == "READY":
-            value, source, target, _, role = resolved.quantity
-            symbols = {"cx:"+uid: names.split("|")[0] for uid, names, _ in _VOCAB["temperature"]}
-            prefix = "temperature difference" if role == "interval" else "temperature reading"
-            updated = f"{prefix}: {value} {symbols[source]} to {symbols[target]}"
-            if inspect_request(updated) != resolved:
-                raise ValueError("The selected role changed another field")
-    elif intent.reason == "WORK_OR_TORQUE":
-        if choice in ("work", "energy", "功", "能量"):
-            updated = "功 " + text
-        elif choice in ("torque", "力矩", "扭矩"):
-            updated = "扭矩 " + text
-    if not updated or inspect_request(updated).reason in (intent.reason, "SIMPLE_REQUEST", "UNIT_PAIR"):
-        raise ValueError("Restate the complete request with an explicit choice")
-    return updated
-
-
 _REFUSALS = {
+    "CANCELLED": ("No conversion was made.", "未执行换算。"),
+    "DENSITY_REQUIRED": ("Mass and volume require the material density and a physical model.",
+                         "质量和体积之间的换算需要材料密度，请使用相应的物理模型。"),
+    "DURATION_REQUIRED": ("Power and energy require a duration and a physical model.",
+                          "功率和能量之间的换算需要持续时间，请使用相应的物理模型。"),
+    "OUTSIDE_COVERAGE": ("These units were recognized but this pair has no approved conversion route.",
+                         "已识别单位，但这组单位尚无获准的换算路径。"),
     "VERIFICATION_REQUIRED": ("A verified result is required.", "必须先通过换算验证。"),
     "CURRENT_UNITS_ONLY": ("Only current definitions are allowed.", "仅支持现用单位。"),
     "DIFFERENT_KINDS": ("These quantities cannot be converted by unit scaling alone.", "这些物理量无法仅通过单位换算转换。"),
     "VALUE_OUTSIDE_POLICY": ("The input is outside the automatic policy.", "输入超出自动换算范围。"),
+    "BELOW_ABSOLUTE_ZERO": ("A temperature reading cannot be below absolute zero.", "温度读数不能低于绝对零度。"),
     "UNSUPPORTED_NUMBER": ("Unsupported number or expression.", "暂不支持这种数值或表达式。"),
     "UNVERIFIED": ("No matching verified result is available.", "没有与原始请求匹配的已验证结果。"),
 }
@@ -126,15 +78,38 @@ class Outcome:
     final: dict
     code: str
     execution: Optional[dict] = None
+    # Session-only field names. An empty tuple does not grant permission.
+    missing_fields: tuple = ()
 
 
-def _stop(code, language, execution=None, choices=()):
+def _stop(code, lang, execution=None, choices=(), missing_fields=(), *, detail=""):
+    language = int(lang == "zh")
     if code in _QUESTIONS:
         text = _QUESTIONS[code][language]
+        if code == "SIMPLE_REQUEST" and detail == "FORM_REQUEST":
+            text = ("I found a form requirement. Please ask me to convert the original amount to the required unit.",
+                    "已识别表格的单位要求。请明确要求把原数值和单位换算成表格所需的单位。")[language]
+        if code=="UNIT_PAIR" and "target" in missing_fields and "source" not in missing_fields:
+            text = ("Which target unit should I use?", "请指定目标单位。")[language]
+        if code=="UNIT_PAIR" and "source" in missing_fields and "target" not in missing_fields:
+            text = ("Which source unit should I use?", "请指定原单位。")[language]
+        if code=="UNIT_PAIR" and detail=="UNIT_PURPOSE":
+            text = ("Do you mean the input unit or the output unit? Please repeat the unit with your choice.",
+                    "是要更正原单位，还是换成新的目标单位？请在回答中写明原单位或目标单位及其名称。")[language]
+        if code=="UNIT_CONVENTION" and missing_fields:
+            if "source" in missing_fields:
+                text = ("Which source unit definition do you mean?", "原单位采用哪种定义？")[language]
+            elif "target" in missing_fields:
+                text = ("Which target unit definition do you mean?", "目标单位采用哪种定义？")[language]
+        text = translated(lang, code, detail, text)
         if choices:
-            text += " " + ("、" if language else ", ").join(_LABELS[uid[3:]][language] for uid in choices)
-        return Outcome(dict(decision="CLARIFY", question=text), code, execution)
-    text = _REFUSALS.get(code, _REFUSALS["UNVERIFIED"])[language]
+            text += " " + ("、" if language else ", ").join(_LABELS.get(uid[3:], (uid,uid))[language] for uid in choices)
+        return Outcome(dict(decision="CLARIFY", question=text), code, execution, missing_fields)
+    text = _REFUSALS.get(detail or code, _REFUSALS["UNVERIFIED"])[language]
+    if code in ("DENSITY_REQUIRED", "DURATION_REQUIRED"):
+        field = "density" if code == "DENSITY_REQUIRED" else "duration"
+        return Outcome(dict(decision="NEEDS_CONTEXT", reason=code, question=text,
+                            required_inputs=[field], next_action="ask_user"), code, execution)
     return Outcome(dict(decision="REFUSE", reason=text), code, execution)
 
 
@@ -155,43 +130,58 @@ def _requested(message):
 def _checked(data, args):
     # UUCE already authenticated the receipt, trusted pins and requested execution.
     # Recheck this call's binding at the last boundary before rendering.
-    result, gate = data["result"], data["production_preflight"]
-    cap, att = gate["capability_id"], gate["attestation_id"]
-    expires = gate["expires_at"]
-    if (cap not in ("units.convert", "units.expressions") or gate.get("decision") != "ALLOW"
-            or gate.get("code") != "IN_POLICY" or gate.get("calculation_version") != "0.1.1"
-            or not isinstance(att, str) or not re.fullmatch("[0-9a-f]{64}", att)
-            or not isinstance(expires, str) or not expires.endswith("Z")):
-        raise ValueError("No matching receipt")
-    until = datetime.fromisoformat(expires[:-1]+"+00:00")
-    now = datetime.now(timezone.utc)
-    if not now < until <= now + timedelta(days=7):
-        raise ValueError("Outside receipt lifetime")
-    field = "unit_id" if cap == "units.convert" else "expression"
-    if (result["input"] != {k: args[k] for k in ("value", "quantity_kind", "role")}
-            or any(result[side][field] != args[side+"_unit_id"] for side in ("from", "to"))):
-        raise ValueError("Conversion echo differs")
+    result, gate = check_echo(data, args)
+    cap, att, expires = gate["capability_id"], gate["attestation_id"], gate["expires_at"]
     exact = result["exact"]
     value = checked_value(result, args)
     check_reference_steps(gate, args)
     proof = dict(decision="ALLOW", capability=cap, version=gate["calculation_version"],
                  route=gate.get("route", cap), attestation=att, expires=expires,
                  exact=exact, unit=args["to_unit_id"], preflight=deepcopy(gate),
-                 arithmetic_check="local_transforms", verification_scope=gate.get("verification_scope", "direct"))
+                 arithmetic_check=gate.get("arithmetic_check", "local_transforms"),
+                 verification_scope=gate.get("verification_scope", "direct"))
     return dict(decision="COMPLETE", value=value, unit=args["to_unit_id"]), proof
 
 
-def _handle(original, use_case, authorize):
-    lang = int(isinstance(original, str) and bool(re.search(r"[\u3400-\u9fff]", original)))
-    if use_case != "standalone_low_risk" or client_version != "0.6.1":
+def _bind(original, propose, candidate):
+    # Literal proposals and semantic candidates have separate policies.
+    # A failed literal proposal must never fall through to candidate binding.
+    if candidate is not OMITTED and propose is None:
+        return paired_request(original, candidate), None
+    return propose_binding(original, inspect_request(original), propose)
+
+
+def _handle(original, use_case, authorize, *, propose=None, candidate=OMITTED, require_grounding=False):
+    lang = language(original)
+    if use_case != "standalone_low_risk" or client_version != "0.18.5":
         return _stop("UNVERIFIED", lang)
-    intent = inspect_request(original)
+    intent, quote = _bind(original, propose, candidate)
+    return _run_bound(intent, use_case, authorize, lang, quote=quote, candidate=candidate, text=original,
+                      require_grounding=require_grounding)
+
+
+def _run_bound(intent, use_case, authorize, lang, *, quote=None, candidate=OMITTED, text=None, method="request",
+               require_grounding=False):
     if intent.status != "READY":
-        return _stop(intent.reason, lang, choices=intent.choices)
+        return _stop(intent.reason, lang, choices=intent.choices, detail=intent.detail,
+                     missing_fields=intent.pending.unresolved if intent.pending else ())
+    checked = None
+    if candidate is not OMITTED or require_grounding:
+        checked = corroborate(candidate, intent, text=text, method=method, require_grounding=require_grounding)
+        if checked is None:
+            return _stop("CANDIDATE_MISMATCH", lang)
     if not authorize():
         return _stop("NO_VALID_CALL", lang)
     args = intent.arguments()
     execution = dict(name="convert_units", args=args, raw=json.dumps(args, ensure_ascii=False))
+    if intent.literals:
+        execution["input_spans"] = {m.field: (m.start, m.end) for m in intent.literals}
+    if quote:
+        execution["checked_proposal"] = quote
+    if checked:
+        execution["checked_candidate"] = checked
+        if intent.aligned:
+            execution["binding_method"] = "field_alignment"
     if intent.work_expression:
         # The receipt covers the canonical ID pair only. Never report that
         # the SDK converted the torque ID or attested arbitrary expressions.
@@ -203,6 +193,12 @@ def _handle(original, use_case, authorize):
         # No external preflight, untrusted result, model-provided ID or fallback arithmetic.
         answer = convert_units(dict(args), use_case=use_case)
         final, proof = _checked(answer, args)
+        if intent.integer_only:
+            if (set(proof["exact"]) != {"numerator","denominator","pi_power"}
+                    or proof["exact"]["denominator"] != "1" or proof["exact"]["pi_power"] != 0):
+                execution["result"] = dict(decision="CLARIFY", code="ROUNDING")
+                return _stop("ROUNDING", lang, execution)
+            execution["rounding"] = "unnecessary_exact_integer"
         if args["from_unit_id"] == args["to_unit_id"] and Fraction(final["value"]) != Fraction(args["value"]):
             raise ValueError("Verified identity changed the input")
         if "to" in intent.work_expression:
@@ -218,18 +214,19 @@ def _handle(original, use_case, authorize):
     return Outcome(final, "VERIFIED", execution)
 
 
-def resolve(original, message, *, use_case):
+def resolve(original, message, *, use_case, candidate=OMITTED, require_grounding=False):
     """Validate one existing native assistant message against the trusted original."""
-    return _handle(original, use_case, lambda: _requested(message))
+    return _handle(original, use_case, lambda: _requested(message), candidate=candidate,
+                   require_grounding=require_grounding)
 
 
-def request_conversion(original, *, chat, use_case):
-    """Application-routed conversion turn. Ask for one native call only after binding."""
+def _authorization(original, chat):
     def request():
         try:
             message = chat(
                 messages=[{"role": "system", "content":
                            "Call convert_request with {} exactly once, including same-unit requests. "
+                           "Keeping the input unchanged preserves the measurement and still requires verification. "
                            "The host checks and renders the result. Never calculate or answer directly."},
                           {"role": "user", "content": original}],
                 tools=[deepcopy(TOOL)], tool_choice="required", parallel_tool_calls=False,
@@ -238,9 +235,19 @@ def request_conversion(original, *, chat, use_case):
             return False
         return _requested(message)
 
-    return _handle(original, use_case, request)
+    return request
+
+
+def request_conversion(original, *, chat, use_case, propose=None, candidate=OMITTED, require_grounding=False):
+    """Optionally extract a candidate. Only a separate, valid native call can request execution."""
+    return _handle(original, use_case, _authorization(original, chat), propose=propose, candidate=candidate,
+                   require_grounding=require_grounding)
 
 
 def submit_conversion(original, *, use_case):
     """Trusted UI action only. Never expose to the model or use as a missing-call fallback."""
     return _handle(original, use_case, lambda: True)
+
+
+# The session adapter uses the same private, checked execution path.
+from .session import ConversionSession

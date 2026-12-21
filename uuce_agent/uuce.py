@@ -13,6 +13,9 @@ from pathlib import Path
 from .live import ProbeError, check_uuce_result, request_json
 from .pack import SHA256, load_pack
 from .reference import decimal34
+from .numbers import amount, signed_error
+from .verification import SCALES, checked_value
+from .direct import transform, check_direct
 from .preflight import ORIGIN, USE_CASE, VALUE, _receipt_expiry, approve, pinned_binding
 
 CALCULATION_VERSION = "0.1.1"
@@ -39,6 +42,13 @@ def binding_from_release(pack, release_record, *, manifest_sha256):
     return pinned_binding(Path(release_record), manifest, digest)
 
 
+def _verify_arithmetic(result, inputs):
+    try:
+        checked_value(result, inputs)
+    except (ArithmeticError, KeyError, TypeError, ValueError, AttributeError) as error:
+        raise UuceError("Result differs from the pinned transforms", code="RESULT_MISMATCH") from error
+
+
 def _convert_named(inputs: dict[str, str], *, binding: dict[str, str], use_case: str, policy=None) -> dict:
     """Run an explicitly low-risk conversion only after production approval."""
     if use_case != USE_CASE:
@@ -52,20 +62,22 @@ def _convert_named(inputs: dict[str, str], *, binding: dict[str, str], use_case:
         raise UuceError("Supply explicit unit IDs, decimal text, quantity kind, role and snapshot", code="INVALID_INPUT")
     gate = {}
     try:
-        approve(CALCULATION_VERSION, binding, inputs, gate, policy=policy)
+        receipt = approve(CALCULATION_VERSION, binding, inputs, gate, policy=policy)
         _, response = request_json(
             ORIGIN + CONVERSION_PATH, body={"calculation_version": CALCULATION_VERSION, "inputs": inputs},
             version=CALCULATION_VERSION,
         )
         result = check_uuce_result(response, CALCULATION_VERSION, binding, inputs)
+        _verify_arithmetic(result, inputs)
+        _receipt_expiry(receipt, CALCULATION_VERSION, binding)
     except ProbeError as error:
-        decision = gate.get("decision")
+        decision = gate.get("decision") if gate.get("decision") != "ALLOW" else None
         code = gate.get("code") if decision in ("DENY", "NEED_CONTEXT") else None
         if error.status == 429:
             code = "RATE_LIMITED"
         raise UuceError(str(error), decision=decision, code=code,
                         status=error.status, retry_after=error.retry_after) from error
-    gate.update(capability_id="units.convert", calculation_version=CALCULATION_VERSION)
+    gate.update(arithmetic_check="local_transforms", capability_id="units.convert", calculation_version=CALCULATION_VERSION)
     return {"result": result, "production_preflight": gate}
 
 
@@ -132,7 +144,7 @@ def _factor_policy(filename):
     return doc, {uid: (ref, kind, n, d) for uid, ref, kind, n, d in doc["rows"]}
 
 
-def _reference_plan(source, target, kind, role, scope):
+def _reference_plan(source, target, kind, role, scope, signed=False):
     if kind == "temperature":
         if source == target or role not in ("point", "interval"):
             return None
@@ -142,8 +154,13 @@ def _reference_plan(source, target, kind, role, scope):
     else:
         return None
     doc, rows = _factor_policy("uuce-common-reference-1.0.0.json" if route == "common_reference"
-                               else "uuce-reference-extensions-1.1.0.json")
-    if kind == "temperature":
+                               else "uuce-reference-extensions-1.2.0.json")
+    if signed:
+        if kind != "temperature" or not {source, target} <= set(doc["signed_temperatures"]):
+            return None
+    elif kind == "temperature":
+        if "cx:K" in (source, target):
+            return None
         for uid, other in ((source, target), (target, source)):
             if uid in doc["offsets"] and other not in doc["affine_partners"]:
                 return None
@@ -167,7 +184,7 @@ def _derived_result(source, target, echo, plan, receipt, policy):
         shift = doc.get("offsets", {}).get(uid) if echo["role"] == "point" else None
         offset = Fraction(*map(int, shift)) if shift else Fraction()
         # A single sample cannot distinguish an offset from a different slope.
-        for value in (("0", "1") if shift else ("1",)):
+        for value in (() if uid == ref and route == "temperature_reference" else ("0", "1") if shift else ("1",)):
             leg = _reference_result(uid, ref, {**echo, "value": value}, {}, receipt, policy)
             expected = int(value) * scale + offset
             exact = {"numerator": str(expected.numerator), "denominator": str(expected.denominator), "pi_power": 0}
@@ -195,7 +212,12 @@ def _convert_reference(inputs, *, allow_extensions=False):
     if inputs["snapshot"] != binding["registry_version"]:
         raise UuceError("Unsupported reference snapshot", code="SNAPSHOT_MISMATCH")
     kind, role, value = (inputs[k] for k in ("quantity_kind", "role", "value"))
-    if not VALUE.fullmatch(value) or Decimal(value) > 1000000:
+    signed = value.startswith("-")
+    if signed and allow_extensions and amount(value) == value:
+        error = signed_error(value, inputs["from_unit_id"], inputs["to_unit_id"], kind, role)
+        if error:
+            raise UuceError("Signed temperature outside policy", decision="DENY", code=error)
+    elif not VALUE.fullmatch(value) or Decimal(value) > 1000000:
         raise UuceError("Value outside automatic policy", decision="DENY", code="VALUE_OUTSIDE_POLICY")
     source, target = inputs["from_unit_id"], inputs["to_unit_id"]
     field = _reference_context(kind)
@@ -212,7 +234,9 @@ def _convert_reference(inputs, *, allow_extensions=False):
     echo = {"quantity_kind": kind, "role": role, "value": value}
     try:
         scope = _reference_scope()
-        plan = _reference_plan(source, target, kind, role, scope) if allow_extensions else None
+        plan = _reference_plan(source, target, kind, role, scope, signed) if allow_extensions else None
+        if signed and not plan:
+            raise UuceError("No signed reference route", decision="DENY", code="OUTSIDE_COVERAGE")
         if not plan and not any(unit in scope and scope[unit][0] == reference and [kind, role] in scope[unit][1]
                    for unit, reference in ((source, target), (target, source))):
             reasons = policy.get("deferred_reasons", {})
@@ -223,14 +247,27 @@ def _convert_reference(inputs, *, allow_extensions=False):
                     if unit in scope and [kind, role] in scope[unit][1]:
                         message += f" The listed reference for {unit} is {scope[unit][0]}."
             raise UuceError(message, decision="DENY", code="OUTSIDE_COVERAGE")
+        local = source in SCALES and target in SCALES
+        if not plan:
+            inverse = not (source in scope and scope[source][0] == target and [kind, role] in scope[source][1])
+            row = transform(target if inverse else source, binding["runtime_scope_sha256"])
+            if row is None:
+                raise UuceError("Missing pinned reference transform", code="LOCAL_CHECK_UNAVAILABLE")
         _, receipt = request_json(ORIGIN + f"/api/v1/cvp/receipt?capability_id={capability}&calculation_version={version}")
         _receipt_expiry(receipt, version, binding, capability)
         if plan:
             result, audit = _derived_result(source, target, echo, plan, receipt, policy)
-            _receipt_expiry(receipt, version, binding, capability)
         else:
             result = _reference_result(source, target, echo, context, receipt, policy)
+            try:
+                check_direct(result, value, role, row, inverse)
+            except (ArithmeticError, KeyError, TypeError, ValueError) as error:
+                raise UuceError("Reference result differs from the pinned transform", code="RESULT_MISMATCH") from error
             audit = {"policy_version": "1.0.0", "policy_sha256": binding["runtime_scope_sha256"]}
+        if plan and local:
+            _verify_arithmetic(result, inputs)
+        audit["arithmetic_check"] = "local_transforms" if local or not plan else "reference_factors"
+        _receipt_expiry(receipt, version, binding, capability)
     except ProbeError as error:
         raise UuceError(str(error), code="RATE_LIMITED" if error.status == 429 else None,
                         status=error.status, retry_after=error.retry_after) from error
@@ -241,10 +278,12 @@ def _convert_reference(inputs, *, allow_extensions=False):
     }}
 
 
-def convert_units(inputs: dict[str, str], *, use_case: str, binding=None, policy=None) -> dict:
+def convert_units(inputs: dict[str, str], *, use_case: str, binding=None, policy=None, require_local_check=False) -> dict:
     """Honor explicit pins, otherwise prefer a reviewed named pair, then its reference route."""
     if use_case != USE_CASE:
         raise UuceError("Confirm standalone_low_risk", decision="NEED_CONTEXT", code="CONTEXT_REQUIRED")
+    if type(require_local_check) is not bool:
+        raise UuceError("require_local_check must be boolean", code="INVALID_INPUT")
     inputs = dict(inputs)
     if inputs.get("quantity_kind") == "temperature" and inputs.get("role") in (None, ""):
         raise UuceError("Specify point for a temperature reading or interval for a difference",
@@ -252,6 +291,11 @@ def convert_units(inputs: dict[str, str], *, use_case: str, binding=None, policy
     required = INPUT_FIELDS - {"snapshot"}
     if not required <= inputs.keys() or any(not isinstance(v, str) or not v for v in inputs.values()):
         raise UuceError("Supply explicit unit IDs, decimal text, quantity kind and role", code="INVALID_INPUT")
+    if binding is None and policy is None and "snapshot" not in inputs:
+        value = amount(inputs["value"])
+        if value is None:
+            raise UuceError("Value outside automatic policy", decision="DENY", code="VALUE_OUTSIDE_POLICY")
+        inputs["value"] = value
     named = _release("uuce-agent-policy-1.2.0.json")
     expression = _release("uuce-reference-policy-1.0.0.json")["binding"]
     if binding is not None or policy is not None:
@@ -266,7 +310,7 @@ def convert_units(inputs: dict[str, str], *, use_case: str, binding=None, policy
         inputs.setdefault("snapshot", selected.get("registry_version"))
         return _convert_named(inputs, binding=selected, use_case=use_case, policy=policy)
     units = named["groups"].get(inputs["quantity_kind"], ())
-    named_pair = (inputs["from_unit_id"] != inputs["to_unit_id"] and
+    named_pair = (not inputs["value"].startswith("-") and inputs["from_unit_id"] != inputs["to_unit_id"] and
                   all(inputs[k] in units for k in ("from_unit_id", "to_unit_id")) and
                   inputs["role"] in (("point", "interval") if inputs["quantity_kind"] == "temperature" else ("scalar",)))
     allow_extensions = "snapshot" not in inputs

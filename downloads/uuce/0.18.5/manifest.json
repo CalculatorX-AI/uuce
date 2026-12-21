@@ -1,0 +1,222 @@
+{
+  "format": "calculatorx-uuce-clients-v1",
+  "version": "0.18.5",
+  "repository": "https://github.com/CalculatorX-AI/uuce",
+  "verifier_repository": "https://github.com/CVPDEV/cvp-cli",
+  "coverage": {
+    "directory": {
+      "version": "1.0.1",
+      "snapshot": "1.0.1",
+      "definitions": 33682,
+      "quantity_kinds": 1324,
+      "scope": "lookup"
+    },
+    "offline": {
+      "version": "1.0.0",
+      "snapshot": "0.3.0-preview.486",
+      "definitions": 33664,
+      "quantity_kinds": 1309,
+      "scope": "local_arithmetic",
+      "receipt": false,
+      "stable_ids": [
+        "Rust",
+        "CPython",
+        "WASM"
+      ],
+      "expression_syntaxes": [
+        "uuce-expression-1",
+        "ucum-2.2",
+        "pint-0.26",
+        "gnu-units-2.25",
+        "pint-0.26.2"
+      ]
+    },
+    "preview": {
+      "snapshot": "0.3.0-preview.486",
+      "syntaxes": [
+        "uuce-expression-1",
+        "ucum-2.2",
+        "pint-0.26",
+        "gnu-units-2.25",
+        "pint-0.26.2",
+        "ucum-2.3",
+        "gnu-units-2.27",
+        "qudt-3.5.4"
+      ],
+      "receipt": false
+    },
+    "pint_adapter": {
+      "syntax": "pint-0.26.2",
+      "snapshot": "0.3.0-preview.486",
+      "aliases": 582,
+      "direct_tokens": 42,
+      "receipt": false,
+      "sha256": "fd9f90714720f62012cdbc486880c0d35ec031f28070e1d4e9e93aad767b950b"
+    },
+    "named": {
+      "snapshot": "0.3.0-preview.3",
+      "preflight": "/api/v1/units/preflight",
+      "units": 295,
+      "quantity_kinds": 59,
+      "requires_current_receipt": true
+    },
+    "direct_reference": {
+      "snapshot": "0.3.0-preview.486",
+      "units": 33663,
+      "requires_current_receipt": true,
+      "requires_context": true
+    },
+    "route_inspection": {
+      "source": "examples/inspect_route.py",
+      "receipt": false,
+      "reference_scope": "/data/units/0.3.0-preview.486/expression-reference-scope-v1.json",
+      "sha256": "7d9df7fbc90ffe1fad188269e1fb5c5077ffc73463b6e9dfe6cd5c9502348903"
+    },
+    "measurement": {
+      "units": 33682,
+      "quantity_kinds": 1324,
+      "directory": "1.0.1",
+      "directory_only": 19,
+      "vocabulary_sha256": "d24c69aae36afec47610728f5167bcc8dc5615128dfca4340affd2b5af66acd3",
+      "chinese_labels": 33682,
+      "chinese_aliases": 5641,
+      "chinese_names_sha256": "668be9e6609e9b2fa02284c66ba66636c6dbe62c91ffdd49cbe98f5b71a69b2c",
+      "terms_sha256": "15f0bed3912297e19088a4490da9c523ebdbe589b638a379b7d9507324c8f513",
+      "classified_coefficients": 13821,
+      "lookup": [
+        "lookup_unit",
+        "lookupUnit"
+      ],
+      "clients": [
+        "prepare_conversion",
+        "prepareConversion"
+      ]
+    },
+    "natural_language": {
+      "host": "0.55.5",
+      "languages": [
+        "en",
+        "zh",
+        "es",
+        "de",
+        "fr",
+        "pt",
+        "ja"
+      ],
+      "scope": "reviewed_patterns_only"
+    },
+    "physical_models": {
+      "client": "Python",
+      "scope": "offline_model_only",
+      "receipt": false,
+      "models": [
+        "constant_density",
+        "constant_power",
+        "vacuum_spectral",
+        "doppler_radio",
+        "doppler_optical",
+        "doppler_relativistic"
+      ]
+    }
+  },
+  "native_python_preview": {
+    "version": "1.1.0rc2",
+    "extra": "arrays",
+    "dtype": "float64",
+    "source_only": true,
+    "receipt": false
+  },
+  "directory": "/data/units/release-1.0.1.json",
+  "offline_sdk": "/data/units/release-1.0.0.json",
+  "common_reference": {
+    "policy_version": "1.0.0",
+    "policy_sha256": "7eb81b4d2e7a418970f61a21f949515c63c3b4ebbabe4d1aa74b35dbc6e9ae67",
+    "policy_file": "uuce_agent/uuce-common-reference-1.0.0.json",
+    "verification_scope": "reference_legs_only",
+    "explicit_pins": false,
+    "units": 5532,
+    "quantity_kinds": 56,
+    "additional_directed_pairs": 1019190
+  },
+  "reference_extensions": {
+    "policy_version": "1.2.0",
+    "policy_sha256": "48ceb4c0724bc51bb55f9c25e3bd8d2cfb9d4e4bb52ac65babdea39236c7f41d",
+    "policy_file": "uuce_agent/uuce-reference-extensions-1.2.0.json",
+    "verification_scope": "reference_legs_only",
+    "explicit_pins": false,
+    "checked_identity": {
+      "units": 232,
+      "roles": [
+        "scalar"
+      ],
+      "reference_checks": 1
+    },
+    "temperature_reference": {
+      "directed_role_pairs": 1248,
+      "roles": [
+        "point",
+        "interval"
+      ],
+      "reference_unit": "cx:K",
+      "reference_checks": 2,
+      "affine_point_checks": 3,
+      "signed_units": [
+        "cx:degC",
+        "cx:degF",
+        "cx:K"
+      ],
+      "signed_reference_checks": {
+        "per_non_kelvin_point": 2,
+        "per_non_kelvin_interval": 1
+      },
+      "offset_units": [
+        "cx:degC",
+        "cx:degF"
+      ],
+      "affine_partners": [
+        "cx:mK",
+        "cx:cK",
+        "cx:dK",
+        "cx:daK",
+        "cx:hK",
+        "cx:kK"
+      ]
+    }
+  },
+  "capabilities": [
+    {
+      "capability_id": "units.convert",
+      "calculation_version": "0.1.1",
+      "snapshot": "0.3.0-preview.3",
+      "policy_file": "uuce_agent/uuce-agent-policy-1.2.0.json"
+    },
+    {
+      "capability_id": "units.expressions",
+      "calculation_version": "0.1.1",
+      "snapshot": "0.3.0-preview.486",
+      "policy_file": "uuce_agent/uuce-reference-policy-1.0.0.json"
+    }
+  ],
+  "downloads": {
+    "source": {
+      "href": "/downloads/uuce/0.18.5/uuce-sdk-0.18.5.zip",
+      "sha256": "da71d95a53847aeef0c2908d10b085c71d724266a0e7c2dcc678d738b873acd7",
+      "bytes": 2536476
+    },
+    "python": {
+      "href": "/downloads/uuce/0.18.5/uuce_agent-0.18.5-py3-none-any.whl",
+      "sha256": "93f9bdaf3a793ff93d88394cd919a49208fb9565281fa66d6dbd74fcc480034e",
+      "bytes": 1780429
+    },
+    "host": {
+      "href": "/downloads/uuce/0.18.5/uuce_verified_host-0.55.5-py3-none-any.whl",
+      "sha256": "1f923f3ffe783b565c681ccebdfeadc4baf95039dff5299f78a039ead968a93c",
+      "bytes": 238024
+    },
+    "javascript": {
+      "href": "/downloads/uuce/0.18.5/calculatorx-uuce-agent-0.18.5.tgz",
+      "sha256": "bdc4e91b39d9a40d7fb660db16f3618bb62a8084b58443ceba5531f48746ebb2",
+      "bytes": 1746285
+    }
+  }
+}

@@ -1,6 +1,6 @@
 {
   "name": "@calculatorx/uuce-agent",
-  "version": "0.6.1",
+  "version": "0.18.5",
   "description": "UUCE conversion client with receipt verification and automatic reference routing",
   "type": "module",
   "license": "MIT",

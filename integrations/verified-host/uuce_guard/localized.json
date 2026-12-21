@@ -1,0 +1,200 @@
+{
+  "symbols": {"m_s":"m/s", "km_h":"km/h"},
+  "units": {
+    "ms": ["milisegundos?", "millisecondes?", "millisekunden?", "milissegundos?", "ミリ秒"],
+    "Pa": ["pascales?|pascal", "pascals?", "pascal", "pascais|pascal", "パスカル"],
+    "kPa": ["kilopascales?|kilopascal", "kilopascals?", "kilopascal", "quilopascais|quilopascal", "キロパスカル"],
+    "bar": ["bares", "bars?", "bar", "bares", "バール"],
+    "mol": ["moles?", "moles?", "mol", "mols?|moles", "モル"],
+    "mmol": ["milimoles?", "millimoles?", "millimol", "milimols?|milimoles", "ミリモル"],
+    "A": ["amperios?", "ampères?", "ampere", "amperes?", "アンペア"],
+    "mA": ["miliamperios?", "milliampères?", "milliampere", "miliamperes?", "ミリアンペア"],
+    "W": ["vatios?", "watts?", "watt", "watts?", "ワット"],
+    "kW": ["kilovatios?", "kilowatts?", "kilowatt", "quilowatts?", "キロワット"],
+    "Wh": ["vatios?-hora", "watts?-heures?", "wattstunden?", "watts?-hora", "ワット時"],
+    "kWh": ["kilovatios?-hora", "kilowatts?-heures?", "kilowattstunden?", "quilowatts?-hora", "キロワット時"],
+    "J": ["julios?", "joules?", "joule", "joules?", "ジュール"],
+    "kJ": ["kilojulios?", "kilojoules?", "kilojoule", "quilojoules?", "キロジュール"],
+    "m_s": ["metros? por segundo", "mètres? par seconde", "meter pro sekunde", "metros? por segundo", "毎秒メートル"],
+    "km_h": ["kilómetros? por hora", "kilomètres? par heure", "kilometer pro stunde", "quil[óô]metros? por hora", "時速キロメートル"],
+    "kg": ["kilogramos?", "kilogrammes?", "kilogramm", "quilogramas?", "キログラム"],
+    "g": ["gramos?", "grammes?", "gramm", "gramas?", "グラム"],
+    "mg": ["miligramos?", "milligrammes?", "milligramm", "miligramas?", "ミリグラム"],
+    "km": ["kilómetros?", "kilomètres?", "kilometern?", "quil[óô]metros?", "キロメートル"],
+    "m": ["metros?", "mètres?", "metern?", "metros?", "メートル"],
+    "cm": ["centímetros?", "centimètres?", "zentimetern?", "centímetros?", "センチメートル"],
+    "mm": ["milímetros?", "millimètres?", "millimetern?", "milímetros?", "ミリメートル"],
+    "L": ["litros?", "litres?", "litern?", "litros?", "リットル"],
+    "mL": ["mililitros?", "millilitres?", "millilitern?", "mililitros?", "ミリリットル"],
+    "h": ["horas?", "heures?", "stunden?", "horas?", "時間"],
+    "min": ["minutos?", "minutes?", "minuten?", "minutos?", "分"],
+    "s": ["segundos?", "secondes?", "sekunden?", "segundos?", "秒"]
+  },
+  "halfDigits": {"一":"1","二":"2","两":"2","三":"3","四":"4","五":"5","六":"6","七":"7","八":"8","九":"9"},
+  "halfAmount": "(([1-9][0-9]{0,5}|[一二两三四五六七八九])\\s*(公里|千米|米|厘米|分米|毫米)\\s*半)",
+  "halfLength": "\\s*(?:我量了(?:一下)?[，,]\\s*)?(?:{lengthMeasurement}|请把)?\\s*{amount}\\s*[，,]?\\s*(?:是多少|等于多少|相当于多少|折合多少|换成|换算成|转成)\\s*(公里|千米|米|厘米|分米|毫米)(?:是多少)?[。？?！!]*\\s*",
+  "mediaDuration": "(?:録音|動画|映画|通話|会議|練習|休憩|実験|作業|授業)の長さは",
+  "measures": [
+    ["potencia|potência|leistung|puissance", ["kW", "W"]],
+    ["pression|presión|pressão|druck|圧力", ["Pa", "kPa", "bar"]],
+    ["waage|masse in", ["mg", "g", "kg"]],
+    ["duração|minuteur|reaktionszeit", ["ms", "s", "min", "h"]],
+    ["速度|velocidade|velocidad|geschwindigkeit|vitesse", ["km_h", "m_s"]],
+    ["substância|quantidade em", ["mol", "mmol"]],
+    ["(?:厚さを測|厚みを測|距離は)|\\b(?:lang|breit|hoch|dick)\\b", ["cm", "mm", "m", "km"]],
+    ["\\b(?:pesa|pèse|wiegt|gewicht beträgt|(?:sa|la) masse en)\\b|\\b(?:le poids|la masse) de\\b|(?:重さ|質量)は", ["mg", "g", "kg"]],
+    ["\\b(?:mide|mesure|mede|misst|(?:länge|breite|höhe|entfernung) beträgt|la longueur de|(?:sa|la) longueur en)\\b|(?:長さ|幅|高さ)は", ["mm", "cm", "m", "km"]],
+    ["\\b(?:le volume de|volumen beträgt|contient|contiene|contém|(?:sa|la) capacité en)\\b|(?:容量|体積)は|\\benthält\\b|(?:容器|ボトル|瓶|カップ|水筒|タンク)には", ["mL", "L"]],
+    ["\\b(?:la durée de|dure|dura|dauert|dauer beträgt|(?:sa|la) durée en)\\b|\\b(?:a duré|duró)(?= )|(?:時間|所要時間|実験|授業|会議|作業|休憩|録音|動画|映画|練習)は", ["h", "min", "s", "ms"]]
+  ],
+  "clauses": {
+    "es": {
+      "source": [
+        "en el (?:plano|dibujo|mapa), (?:el|la) [a-záéíóúñ-]+ mide {from}",
+        "(?:la ficha indica que )?(?:el|la) [a-záéíóúñ-]+ tiene una potencia de {from}",
+        "(?:mi|nuestro|nuestra|el|la|este|esta|un|una) [a-záéíóúñ-]+ (?:tiene|contiene|pesa|mide|dura|duró) {from}",
+        "(?:he|hemos) (?:medido|registrado|anotado) {from}"
+      ],
+      "join": "[.,;] +",
+      "target": [
+        "(?:para pedir (?:el|la) [a-záéíóúñ-]+ )?me piden (?:esa|la) medida en {to}[.] ¿?qué pongo",
+        "en el (?:formulario|informe) (?:tengo que|debo) poner(?:la|lo) en {to}[.] ¿?cuánto es",
+        "¿?(?:a )?cuánt[oa]s? {to} (?:son|serían|equivalen?|corresponden?)(?: en total)?",
+        "¿?(?:me das esa cantidad|cuánto (?:pesa|mide|dura)|cuánto es|cuánto sería|cuánto son) en {to}",
+        "¿?(?:(?:puedes|podrías) (?:expresarlo|pasarlo|convertirlo)|convierte (?:eso|esa cantidad)) (?:a|en) {to}"
+      ]
+    },
+    "fr": {
+      "source": [
+        "(?:mon|le|la) (?:minuteur|compteur|capteur|thermomètre|afficheur) affiche {from}",
+        "(?:la notice|le manuel)(?: de (?:la|mon) [a-zà-ÿ-]+)? indique {from}",
+        "(?:j['’]ai|nous avons) (?:mesuré|relevé|noté) {from}",
+        "(?:(?:mon|ma|le|la|ce|cette|un|une) |l['’])[a-zà-ÿ-]+ (?:dure|a duré|mesure|pèse|contient) {from}"
+      ],
+      "join": "(?:[.,;] +| et )",
+      "target": [
+        "(?:le formulaire |la fiche )?demande (?:la durée|la masse|la valeur|la longueur) en {to}[.] quelle valeur dois-je saisir",
+        "(?:pour mon carnet(?: d['’]entretien)?, )?je (?:voudrais|dois) noter (?:la pression|la durée|la valeur) en {to}[.] ça fait combien",
+        "(?:combien (?:est-ce|(?:cela|ça) fait(?:[- ]il)?)|(?:quelle est )?(?:sa|la) (?:durée|longueur|masse|valeur|capacité)) en {to}",
+        "(?:ça|cela) (?:fait|donne|représente) combien (?:en|de) {to}",
+        "à combien de {to} (?:(?:cela|ça) correspond(?:-il)?|correspond (?:cela|ça))",
+        "(?:peux-tu|pouvez-vous) (?:me )?(?:le convertir|la convertir|convertir (?:ça|cela)) en {to}"
+      ]
+    },
+    "de": {
+      "source": [
+        "(?:der|die|das|mein|meine|unser|unsere) (?:weg|strecke|route|straße|brücke|brett|kabel|seil|tisch|stück) ist {from} (?:lang|breit|hoch|dick)",
+        "im (?:protokoll|bericht) steht eine reaktionszeit von {from}",
+        "(?:die|meine) waage zeigt {from} an",
+        "(?:der|die|das|mein|meine|unser|unsere|ein|eine) [a-zäöüß-]+ (?:dauert|wiegt|misst|enthält) {from}",
+        "(?:die|das|meine?) (?:länge|breite|höhe|entfernung|dauer|gewicht|volumen) beträgt {from}",
+        "(?:auf|in) (?:dem|der|meinem|meiner) [a-zäöüß]+ (?:steht|stehen|sind) {from}"
+      ],
+      "join": "[.,;] +",
+      "target": [
+        "die (?:auswertung|tabelle) braucht {to}[.] was trage ich ein",
+        "(?:für das [a-zäöüß-]+ )?brauche ich die masse in {to}[.] wie viel ist das",
+        "wie viel (?:ist das|sind das) in {to}",
+        "wie viele? {to} (?:sind das|entspricht das|ergibt das)",
+        "(?:rechne|wandle) (?:das|es) (?:bitte )?in {to} um"
+      ]
+    },
+    "pt": {
+      "source": [
+        "(?:o aplicativo|o relógio|o aparelho) marcou {from}(?: na corrida| no treino)?",
+        "(?:o relatório|a ficha) registra {from} da substância",
+        "(?:o|a|meu|minha|este|esta|um|uma) [a-zà-ÿ-]+ (?:pesa|mede|dura|contém) {from}"
+      ],
+      "join": "[.,;] +",
+      "target": [
+        "quero (?:anotar|registrar) a (?:velocidade|massa|pressão) em {to}[.] quanto dá",
+        "a (?:planilha|ficha) pede a quantidade em {to}[.] que valor eu coloco",
+        "quanto (?:é|dá|representa) (?:isso )?em {to}",
+        "(?:(?:isso )?equivale a |a )?quant[oa]s? {to} (?:são|são esses|são essas|são (?:isso|ao todo)|isso representa|isso equivale)",
+        "(?:converta|expresse|transforme) (?:isso|esse valor|essa quantidade) (?:para|em) {to}"
+      ]
+    },
+    "ja": {
+      "source": [
+        "(?:走った|歩いた|移動した|測った|計測した|走行した)?距離は *{from} *(?:です|でした)",
+        "(?:棚板|板|紙|材料)の(?:厚さ|厚み)を測ったら *{from} *でした",
+        "(?:センサーの)?(?:仕様書|説明書)に圧力が *{from} *とあります",
+        "(?:(?:この|その|あの)?(?:容器|ボトル|瓶|カップ|水筒|タンク|ペットボトル))には *{from} *(?:入っています|入っている|入っていました)",
+        "(?:(?:(?:この|その|あの)?[一-龥ァ-ヶー]{1,12}の)?(?:重さ|質量|長さ|幅|高さ|容量|体積|時間|所要時間)|(?:この|その)?(?:実験|授業|会議|作業|休憩|録音|動画|映画|練習|通話)(?:時間|の長さ)?)は *{from} *(?:です|でした)"
+      ],
+      "join": "。 *",
+      "target": [
+        "(?:注文)?フォームは *{to} *表記なんですが、いくつと入力すればいいですか",
+        "(?:記録表|表)には *{to} *で書きたいのですが、いくつになりますか",
+        "(?:何|なん){to}(?:ですか|になりますか|に相当しますか)",
+        "{to}(?:表記)?に(?:直して|変換して|換算して)(?:もらえますか|ください|下さい|ほしいです)",
+        "{to}(?:に(?:換算する|変換する|直す)と|では)(?:どれくらい|いくつ|いくら|どのくらい)(?:ですか)?",
+        "{to}で(?:教えて|示して|表して)(?:ください|下さい|もらえますか)"
+      ]
+    }
+  },
+  "languages": [
+    ["es", [
+      "¿?cuánt[oa]s? {to} (?:son|equivalen a) {from}",
+      "¿?me (?:pasas|conviertes|transformas) (?:por favor )?{from} (?:a|en) {to}(?: para (?:la (?:tabla|hoja)|el (?:informe|formulario)))?",
+      "¿?(?:me )?(?:puedes|podrías|puede|podría) (?:por favor )?(?:convertir|pasar|expresar|transformar) {from} (?:a|en) {to}",
+      "¿?a cuánt[oa]s? {to} (?:corresponden?|ascienden?|equivalen?) {from}",
+      "(?:expresa|convierte|transforma|pasa|convertir|expresar) {from} (?:a|en) {to}",
+      "{from} (?:equivalen a cuánt[oa]s?|son cuánt[oa]s?|a|en) {to}",
+      "¿?cuánt[oa]s? {to} (?:corresponden a|representan|se obtienen de) {from}",
+      "¿?en {to},? cuánto representan {from}",
+      "¿?a cuánt[oa]s? {to} equivalen? {from}",
+      "¿?en {to},? ¿?cuánto (?:es|son|equivalen?) {from}",
+      "¿?cuánt[oa]s? {to} (?:hay en|son|equivalen a|tiene|en) {from}",
+      "¿?(?:cómo (?:convierto|convertir)|convierte(?: de)?|convertir|pasa) {from} (?:a|en) {to}",
+      "¿?cuánto (?:es|son) {from} en {to}"
+    ]],
+    ["fr", [
+      "combien (?:font|valent|donnent) {from} en {to}",
+      "(?:je (?:souhaite|voudrais|veux|dois)|(?:peux-tu|pouvez-vous)(?: me)?) (?:convertir|exprimer|transformer) {from} en {to}",
+      "(?:exprimez?|convertis(?:sez)?|donnez?|transformez?) {from} en {to}",
+      "{from} (?:en|font combien de|correspondent à combien de) {to}",
+      "(?:combien de|à combien de) {to} (?:correspondent|équivalent|représentent) {from}",
+      "en {to},? (?:combien (?:font|valent|représentent)|que (?:font|valent)) {from}",
+      "(?:pour (?:mon|ma|le|la) [a-zà-ÿ]+, )?(?:il me faudrait|je voudrais|je souhaite) en {to} (?:le poids|la longueur|le volume|la durée|la masse|la valeur) de {from}",
+      "combien (?:y a-t-il )?(?:de |d['’]){to} (?:y a-t-il dans|dans|font|représentent) {from}",
+      "(?:comment convertir|convertir|convertis|convertissez|convertissez-moi) {from} en {to}",
+      "(?:combien (?:font|valent)|que (?:font|valent)) {from} en {to}"
+    ]],
+    ["de", [
+      "wie viele? {to} (?:sind|ergeben) {from}",
+      "(?:kannst du mir|können sie mir) (?:bitte )?sagen,? wie viele? {to} {from} (?:sind|entsprechen)",
+      "(?:kannst du|können sie|könntest du) (?:bitte )?{from} in {to} (?:umrechnen|umwandeln|angeben)",
+      "(?:gib|geben sie|zeige|drücke) {from} (?:bitte )?in {to} (?:an|aus)",
+      "{from} (?:in|entsprechen wie viel(?:e)?) {to}",
+      "(?:rechne|wandle) bitte {from} in {to} um",
+      "wie viel(?:e)? {to} (?:erhalte ich für|sind das bei|entsprechen denn|sind eigentlich) {from}",
+      "wie viel(?:e)? {to} (?:sind in|sind|entsprechen|stecken in|ergeben) {from}",
+      "(?:wie (?:rechne|wandle) ich|rechne|wandle) {from} in {to} um",
+      "wie viel (?:ist|sind) {from} in {to}"
+    ]],
+    ["pt", [
+      "quanto (?:dá|é|representa) {from} em {to}",
+      "{from} (?:em|para|equivalem a quant[oa]s?) {to}",
+      "(?:expresse|converta|transforme) {from} (?:em|para) {to}",
+      "(?:(?:preciso|gostaria) de saber )?quant[oa]s? {to} (?:correspondem|equivalem) a {from}",
+      "quant[oa]s? {to} (?:há em|existem em|tem em|tem|são|equivalem a|em) {from}",
+      "(?:como (?:posso )?converter|converta|converter|converte|transforme) {from} (?:para|em) {to}",
+      "quanto (?:é|são|dá) {from} em {to}"
+    ]],
+    ["ja", [
+      "{from} *は *何 *{to}(?:ですか)?",
+      "{from} *(?:を|は) *{to}で(?:教えて|示して|表して)(?:ください|下さい|もらえますか)",
+      "(?:この|その)?(?:録音|動画|通話|映画|練習|会議|授業|実験|作業|休憩)(?:時間|の長さ)?は *{from} *(?:です|でした)。 *(?=分|秒|時間){to}に(?:直す|換算する|変換する)と何\\3(?:ですか|になりますか)",
+      "{from} *(?:を|は) *{to} *(?:に直して|に換算して|に変換して|で表して)(?:ください|もらえますか|下さい|ほしいです)?",
+      "{from} *(?:は|って) *{to} *(?:で|にすると|に直すと|に換算すると)(?:いくつ|いくら|どれくらい)(?:ですか)?",
+      "(?:トレーニング時間|所要時間|録音時間|練習時間|通話時間|会議時間)は *{from} *(?:です|でした)。 *(?=分|秒|時間){to}に(?:直す|換算する|変換する)と何\\3(?:ですか|になりますか)",
+      "{from}(?:は|って) *(?:何|なん){to}(?:ですか|になりますか|に相当しますか|か)?",
+      "{from}を *{to} *に(?:換算|変換)(?:して(?:ください)?|すると|する)?"
+    ]]
+  ],
+  "please": "^(?:por favor,? |bitte |s['’]il vous plaît,? )",
+  "word": "([^0-9 ,.?!。？！]+?(?: (?:por|par|pro) [a-zA-Z]+)?)",
+  "amount": "([0-9][0-9.,]*) *",
+  "ambiguous": "^[1-9][0-9]{0,2}[.,][0-9]{3}$"
+}

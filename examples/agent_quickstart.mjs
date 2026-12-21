@@ -11,7 +11,7 @@ const requests = [
 
 for (const request of requests) {
   try {
-    const reply = await convertUnits(request, { useCase: 'standalone_low_risk' });
+    const reply = await convertUnits(request, { useCase: 'standalone_low_risk', requireLocalCheck: true });
     const gate = reply.production_preflight;
     console.log(gate.decision, gate.route ?? gate.capability_id, gate.calculation_version, reply.result.exact);
   } catch (error) {

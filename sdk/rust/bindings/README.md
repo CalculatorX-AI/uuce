@@ -94,3 +94,66 @@ console.log(answer.result.exact); // 1250 / 381
 ```
 
 In Node, import `convertExact` and `fullSnapshot` from `@calculatorx/uuce-native/node`. This entry point initializes the packaged WASM file on import.
+
+## Batch conversion in the CPython 1.1.0rc2 source build
+
+Build from this checkout using the maturin command above. The embedded snapshot
+is unchanged. Pass one template without a value and an ordered list of magnitudes.
+
+```python
+from uuce_native import FULL_SNAPSHOT, convert_batch
+
+spec = {"snapshot": FULL_SNAPSHOT, "from": "cx:m", "to": "cx:cm",
+        "quantity_kind": "length", "role": "scalar"}
+exact = convert_batch(spec, ["0.125", "1", "2.5"])
+numbers = convert_batch(spec, [0.125, 1.0, 2.5], mode="binary64")
+assert numbers == [12.5, 100.0, 250.0]
+```
+
+Exact mode returns each result's exact record in order. Binary64 mode returns
+Python floats for supported linear scales. Rounding applies. Use exact mode for
+offsets, symbolic constants or constrained domains. An invalid element fails the
+batch and identifies the zero-based index. Neither mode creates a production receipt.
+
+
+## NumPy float64 arrays
+
+With NumPy installed, use `convert_array` for a single conversion and
+`prepare_array` to reuse the same checked unit pair across batches.
+The wheel's `arrays` extra supplies NumPy. The exact and list interfaces
+remain usable without it. Run this example after installing the preview wheel.
+
+```python
+import numpy as np
+from uuce_native import FULL_SNAPSHOT, convert_array, prepare_array
+
+spec = {"snapshot": FULL_SNAPSHOT, "from": "cx:m", "to": "cx:cm",
+        "quantity_kind": "length", "role": "scalar"}
+x = np.arange(1_000_000, dtype=np.float64)
+y = convert_array(spec, x)
+scale = prepare_array(spec)
+out = np.empty_like(x)
+scale(x, out=out)    # returns out and reuses its storage
+assert np.array_equal(y, out)
+scale(x, out=x)      # explicit in-place conversion overwrites metres with centimetres
+```
+
+- Supply plain, native-endian, float64 ndarrays. Use `np.asarray(data, dtype=np.float64)`
+  only after handling any masks and units. Shape and signed zeros are preserved.
+  An aligned C-contiguous input is borrowed. Strided and unaligned inputs require a copy.
+- Optional `out` must be writable, aligned, C-contiguous and have the input's
+  shape and dtype. Use the same object for in-place updates. Other overlapping
+  views are rejected. Keep the arrays stable while the call is running.
+- The default path multiplies and checks in one pass. For caller-owned output
+  the entire input is checked before writing. Nonfinite values, overflow and
+  a nonzero input rounded to zero raise `ValueError` with the first zero-based
+  C-order index. Valid nonzero subnormal results are retained.
+- Array conversion uses the same linear-scale policy as binary64 batches.
+  The factor and product are rounded to binary64. Use exact mode for symbolic
+  constants, temperature points and constrained domains. No production receipt
+  is issued. The convenience API caches up to 64 plain five-field templates.
+- The earlier `convert_batch(..., mode="binary64")` API still returns a list.
+  Use `convert_array` to keep numeric arrays throughout the pipeline.
+
+Run `python3 -IB sdk/rust/bindings/python/tests/test_arrays.py` from the
+extracted SDK to check the installed preview wheel.
